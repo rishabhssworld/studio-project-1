@@ -2,9 +2,9 @@
 
 > **How to use this notebook.** Replace every line that says `YOUR ANSWER HERE` (and delete the grey instruction lines that start with `>`) with your own work. Keep the headings. Commit after each part. Do not leave any instruction text in your final version. Save this file in the root of your repository as `notebook-m2.md`.
 
-**Student name:** YOUR FULL NAME
-**GitHub username:** YOUR GITHUB USERNAME
-**Project name:** YOUR PROJECT NAME
+**Student name:** Rishabh Bhutani
+**GitHub username:** rishabhssworld
+**Project name:** PR Pathway hub
 
 > This notebook is my own individual work. I wrote my own plan, data, code, tests and reflections.
 
@@ -12,15 +12,18 @@
 
 ## Part 0: Set Up and Adapt Your Issues
 
-**Repository link:** https://github.com/...
+**Repository link:** https://github.com/rishabhssworld/studio-project-1
 
 ```text
-(git log --oneline | wc -l   and   git tag   from step 0.1)
+(base) rishabhbhutani@MacBookPro studio-project-1 % git log --oneline | wc -l
+      18
+(base) rishabhbhutani@MacBookPro studio-project-1 % git tag
+v0.1.0
 ```
 
 ### 0.3 Live Server
 
-- **The address bar of my page when opened with Live Server:** YOUR ANSWER HERE
+- **The address bar of my page when opened with Live Server:** http://127.0.0.1:5500/site/updates.html
 
 ### 0.4 My three features
 
