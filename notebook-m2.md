@@ -31,11 +31,13 @@ v0.1.0
 
 | Issue | Feature title (as edited on GitHub) | Kind (Show, Find or Add) | Success criterion from Milestone 1 it serves |
 |---|---|---|---|
-| #3 | | Show | |
-| #4 | | Find | |
-| #5 | | Add | |
+| Issue | Feature title (as edited on GitHub) | Kind (Show, Find or Add) | Success criterion from Milestone 1 it serves |
+|---|---|---|---|
+| #3 | Feature: Load and display immigration selection updates from JSON | Show | Criterion 2: Find the latest recorded selection update within three clicks from the Home page. |
+| #4 | Feature: Live search for immigration selection updates | Find | Criterion 2: Help users quickly find the latest recorded selection update for a chosen stream. |
+| #5 | Feature: Add and mark immigration selection updates | Add | Indirectly supports criterion 2 by allowing new selection updates to be added and marked as reviewed. |
 
-**Did any of my Milestone 1 Must-haves need a server (log in, save forever, send email)? What did I do with it?** YOUR ANSWER HERE
+**Did any of my Milestone 1 Must-haves need a server (log in, save forever, send email)? What did I do with it?** No. My Milestone 1 Must-have features can work in the browser using JavaScript and a JSON file. In Milestone 2, newly added updates and their review status will remain available until the page is reloaded. Permanent data storage will be implemented in a future milestone.
 
 ---
 
