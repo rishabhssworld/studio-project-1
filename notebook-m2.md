@@ -47,22 +47,22 @@ v0.1.0
 
 | Question | My answer |
 |---|---|
-| Which pages show data, and which part of the page | |
-| Fields of each card, in wireframe order | |
-| Loading message (exact text) | |
-| Message if the file cannot be loaded (exact text) | |
-| Empty-list message (exact text) | |
-| How many cards the home page shows | |
+| Which pages show data, and which part of the page | Home: latest updates section. Browse Updates: results section. |
+| Fields of each card, in wireframe order | Program, stream, selection date, invitations issued, cutoff score and official-source link. |
+| Loading message (exact text) | Loading selection updates... |
+| Message if the file cannot be loaded (exact text) | Unable to load selection updates. Please try again later |
+| Empty-list message (exact text) | No selection updates available|
+| How many cards the home page shows |	3 latest selection updates |
 
 ### 1.2 Find spec
 
 | Question | My answer |
 |---|---|
-| Fields the search looks at (at least two) | |
-| What must NOT matter (capitals, extra spaces) | |
-| Count line, in my own words (pattern with numbers) | |
-| No-match message (exact text) | |
-| When the filter runs (events, and once after the data arrives) | |
+| Fields the search looks at (at least two) | Program name and stream name |
+| What must NOT matter (capitals, extra spaces) | Capital letters, lowercase letters and extra spaces |
+| Count line, in my own words (pattern with numbers) | Showing 3 of 10 selection updates |
+| No-match message (exact text) | No selection updates match your search |
+| When the filter runs (events, and once after the data arrives) | Whenever the user types in the search box and once after the JSON data finishes loading |
 
 ### 1.3 Add spec
 
@@ -70,14 +70,15 @@ v0.1.0
 
 | # | Field | Control type | Rule | Exact message |
 |---|---|---|---|---|
-| 1 | | | | |
-| 2 | | | | |
-| 3 | | | | |
-| 4 | | | | |
+| 1 | Program | Dropdown | A program must be selected | Please select a program |
+| 2 | Stream | Text | Cannot be empty or only spaces | Please enter a stream name |
+| 3 | Selection date | Date | A valid date must be entered | Please enter a valid selection date |
+| 4 | Invitations issued | Number | Whole number greater than zero | Please enter a valid number of invitations |
+| 5 | Cutoff score | Number | Optional; non-negative whole number if provided | Please enter a valid cutoff score |
 
-- **What a good add does (list every change on the page):** YOUR ANSWER HERE
-- **The mark state (what the true/false field means, and the words for each state):** YOUR ANSWER HERE
-- **Tally line (pattern):** YOUR ANSWER HERE
+- **What a good add does (list every change on the page):** Adds a new selection update to the list, updates the result count and tally, applies the current search and filters, clears the form and error message, and returns focus to the first field. The new update is initially marked as not reviewed.
+- **The mark state (what the true/false field means, and the words for each state):** True means "Reviewed" and false means "Not reviewed". Users can switch between both states.
+- **Tally line (pattern):** Reviewed: X of Y selection updates.
 
 ### 1.4 Test plan
 
@@ -85,21 +86,25 @@ v0.1.0
 
 | ID | Feature | Do this | You should see |
 |---|---|---|---|
-| S1 | Show | | |
-| S2 | Show | | |
-| S3 | Show | | |
-| S4 | Show | | |
-| S5 | Show | | |
-| F1 | Find | | |
-| F2 | Find | | |
-| F3 | Find | | |
-| F4 | Find | | |
-| F5 | Find | | |
-| A1 | Add | | |
-| A2 | Add | | |
-| A3 | Add | | |
-| A4 | Add | | |
-| A5 | Add | | |
+| S1 | Show | Open the Browse Updates page | All selection updates from data.json appear |
+| S2 | Show | Open the Home page | The three latest selection updates appear |
+| S3 | Show | Load the page using a slow internet simulation | Loading selection updates... |
+| S4 | Show | Temporarily rename data.json | Unable to load selection updates. Please try again later. |
+| S5 | Show | Temporarily replace the JSON contents with an empty array | No selection updates available |
+| F1 | Find | Search for OINP | Only matching OINP updates appear |
+| F2 | Find | Search for oinp with extra spaces | The same results as F1 appear |
+| F3 | Find | Search for Foreign Worker | Only updates matching that stream appear |
+| F4 | Find | Search for xyz123 | No selection updates match your search. The result count shows zero matches |
+| F5 | Find | Clear the search, select RCIP from the dropdown and search for Sudbury | Only matching Sudbury RCIP updates appear, with the correct result count |
+| A1 | Add | Submit without selecting a program | Please select a program |
+| A2 | Add | Enter an empty stream name or only spaces | Please enter a stream name |
+| A3 | Add | Leave the selection date empty | Please enter a valid selection date |
+| A4 | Add | Enter negative or decimal values for invitations issued | Please enter a valid number of invitations|
+| A5 | Add | Enter valid information and submit the form | A new card appears, the count increases and the form clears |
+| A6 | Add | Enter a negative or decimal cutoff score | Please enter a valid cutoff score |
+| A7 | Add | Mark an update as reviewed and then unmark it | The review status and tally change correctly |
+| A8 | Add | Refresh the page after adding an update | The newly added update disappears |
+
 
 ### 1.5 "Done when" checklists
 
@@ -107,9 +112,9 @@ v0.1.0
 
 | Issue | "Done when" (three checks, with test ids) |
 |---|---|
-| #3 | |
-| #4 | |
-| #5 | |
+| #3 | 1. All selection updates are loaded from data.json and displayed (S1). 2. The three latest updates appear on the Home page (S2). 3. Loading, error and empty-list messages work correctly (S3, S4, S5). |
+| #4 | 1. Live search filters updates by program and stream (F1, F3). 2. Search ignores capitalization and extra spaces (F2). 3. Result counts, no-match messages and combined dropdown filtering work correctly (F4, F5). |
+| #5 | 1. Invalid inputs are rejected with correct error messages (A1, A2, A3, A4, A6). 2. Valid submissions create an update, increase the count and clear the form (A5). 3. Review status and tally work correctly, and new updates disappear after reloading (A7, A8). |
 
 ---
 
