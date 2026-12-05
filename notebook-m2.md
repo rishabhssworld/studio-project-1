@@ -277,7 +277,119 @@ length: 1
 ### 3.1 My code
 
 ```js
-YOUR ANSWER HERE
+/* ==========================================================
+   Core page script (Studio Project 1, Milestone 2)
+   Fill in the sections in order. Commit after each one.
+   Plain JavaScript only. const first. === always.
+   Text from the file or from a visitor goes in with textContent.
+   ========================================================== */
+
+/* 1. ELEMENTS (all your const lines together; the ids must match your HTML) */
+const itemList = document.querySelector("#item-list");
+const listStatus = document.querySelector("#list-status");
+
+
+/* 2. STATE (the data lives here; the page is only a picture of it) */
+let items = [];
+
+
+/* 3. BUILD ONE CARD (createElement, textContent, appendChild) */
+function buildCard(item) {
+  const li = document.createElement("li");
+
+  const card = document.createElement("article");
+  card.classList.add("card");
+
+  const heading = document.createElement("h3");
+  heading.textContent = item.program;
+
+  const stream = document.createElement("p");
+  stream.textContent = item.stream;
+
+  const date = document.createElement("p");
+  date.textContent = "Date: " + item.date;
+
+  const invitations = document.createElement("p");
+
+  if (item.program === "RCIP") {
+    date.textContent = "Intake closing date: " + item.date;
+    invitations.textContent = "Candidates recommended: " + item.invitations;
+  } else {
+    invitations.textContent = "Invitations issued: " + item.invitations;
+  }
+
+  const score = document.createElement("p");
+  score.textContent = "Cutoff score: " + (item.cutoffScore ?? "Not published");
+
+  const source = document.createElement("a");
+  source.href = item.source;
+  source.textContent = "Official source";
+
+  card.appendChild(heading);
+  card.appendChild(stream);
+  card.appendChild(date);
+  card.appendChild(invitations);
+  card.appendChild(score);
+  card.appendChild(source);
+
+  li.appendChild(card);
+
+  return li;
+}
+
+
+/* 4. SHOW THE LIST (empty the list, then add one card per item) */
+function renderItems(list) {
+  itemList.textContent = "";
+
+  for (const item of list) {
+    itemList.appendChild(buildCard(item));
+  }
+}
+
+
+/* 5. LOAD THE DATA (async function, fetch, response.ok, try/catch) */
+async function loadItems() {
+  listStatus.textContent = "Loading selection updates...";
+
+  try {
+    const response = await fetch("data.json");
+
+    if (!response.ok) {
+      throw new Error("HTTP error: " + response.status);
+    }
+
+    items = await response.json();
+
+    items.sort((a, b) => b.date.localeCompare(a.date));
+
+    renderItems(items);
+
+    if (items.length === 0) {
+      listStatus.textContent = "No selection updates available.";
+    } else {
+      listStatus.textContent = "";
+    }
+  } catch (error) {
+    console.error(error);
+    listStatus.textContent =
+      "Unable to load selection updates. Please try again later.";
+  }
+}
+
+
+/* 6. FIND (filterItems: trim, lowercase, includes, count, no-match message) */
+
+
+/* 7. ADD (submit event, preventDefault, validate in order, push to items) */
+
+
+/* 8. MARK AND TALLY (toggle the true/false field, rewrite the tally line) */
+
+
+/* 9. START (call your load function once, at the bottom) */
+loadItems();
+
 ```
 
 ### 3.2 Home page code
@@ -294,6 +406,9 @@ YOUR ANSWER HERE
 
 ```text
 (document.querySelectorAll("#item-list article").length)
+document.querySelectorAll("#item-list article").length
+10
+
 ```
 ```text
 (the message I see when the path is wrong, for example "dta.json")
@@ -434,7 +549,8 @@ YOUR ANSWER HERE
 
 | # | What I saw | Where I found it (file and line) | Cause | Fix |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 | Selection update cards did not appear. Console showed a 404 and MIME type error | updates.html, script tag in the head| Incorrect JavaScript filename| Changed scripts.js to app.js|
+| 2 | No selection update cards appeared automatically, but calling loadItems() manually in the Console displayed all 10 cards. | app.js, Section 9 | Missing loadItems() function call. | Added loadItems(); at the bottom of app.js. |
 
 ### 6.5 My Milestone 1 success criteria, re-checked
 
