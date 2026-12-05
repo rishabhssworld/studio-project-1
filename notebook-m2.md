@@ -125,31 +125,150 @@ v0.1.0
 > Paste the whole file. 8 to 12 items. Note which item has the tricky text and which has the long text.
 
 ```json
-YOUR ANSWER HERE
+[
+  {
+    "id": 1,
+    "program": "OINP",
+    "stream": "Foreign Worker Stream - Eastern Ontario",
+    "date": "2025-12-11",
+    "invitations": 89,
+    "cutoffScore": 54,
+    "source": "https://www.ontario.ca/page/invitations-apply-oinp",
+    "reviewed": false
+  },
+  {
+    "id": 2,
+    "program": "OINP",
+    "stream": "Foreign Worker Stream - Northern Ontario",
+    "date": "2025-12-11",
+    "invitations": 29,
+    "cutoffScore": 51,
+    "source": "https://www.ontario.ca/page/invitations-apply-oinp",
+    "reviewed": false
+  },
+  {
+    "id": 3,
+    "program": "OINP",
+    "stream": "International Student Stream - Eastern Ontario",
+    "date": "2025-12-11",
+    "invitations": 93,
+    "cutoffScore": 77,
+    "source": "https://www.ontario.ca/page/invitations-apply-oinp",
+    "reviewed": false
+  },
+  {
+    "id": 4,
+    "program": "OINP",
+    "stream": "Foreign Worker Stream - Regional Economic Development through Immigration (REDI)",
+    "date": "2025-12-10",
+    "invitations": 29,
+    "cutoffScore": 45,
+    "source": "https://www.ontario.ca/page/invitations-apply-oinp",
+    "reviewed": false
+  },
+  {
+    "id": 5,
+    "program": "OINP",
+    "stream": "Foreign Worker Stream - Healthcare & Early Childhood Education",
+    "date": "2025-12-10",
+    "invitations": 398,
+    "cutoffScore": 49,
+    "source": "https://www.ontario.ca/page/invitations-apply-oinp",
+    "reviewed": false
+  },
+  {
+    "id": 6,
+    "program": "Express Entry",
+    "stream": "French Language Proficiency",
+    "date": "2025-10-06",
+    "invitations": 4500,
+    "cutoffScore": 432,
+    "source": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds/invitations.html?q=371",
+    "reviewed": false
+  },
+  {
+    "id": 7,
+    "program": "Express Entry",
+    "stream": "French Language Proficiency",
+    "date": "2025-03-21",
+    "invitations": 7500,
+    "cutoffScore": 379,
+    "source": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds/invitations.html?q=341",
+    "reviewed": false
+  },
+  {
+    "id": 8,
+    "program": "Express Entry",
+    "stream": "Healthcare and Social Services Occupations",
+    "date": "2025-05-02",
+    "invitations": 500,
+    "cutoffScore": 510,
+    "source": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds/invitations.html?q=345",
+    "reviewed": false
+  },
+  {
+    "id": 9,
+    "program": "RCIP",
+    "stream": "Sudbury - Intake 1",
+    "date": "2025-06-27",
+    "invitations": 66,
+    "cutoffScore": 84,
+    "source": "https://investsudbury.ca/why-sudbury/newcomers/rcip-and-fcip-candidates/",
+    "reviewed": false
+  },
+  {
+    "id": 10,
+    "program": "RCIP",
+    "stream": "Sudbury - Intake 2",
+    "date": "2025-07-18",
+    "invitations": 77,
+    "cutoffScore": 83,
+    "source": "https://investsudbury.ca/why-sudbury/newcomers/rcip-and-fcip-candidates/",
+    "reviewed": false
+  }
+]
 ```
 
-- **Fields, and what each one holds (one line each):** YOUR ANSWER HERE
-- **Which M1 data detail each field comes from:** YOUR ANSWER HERE
-- **Tricky-text item (id) and long-text item (id):** YOUR ANSWER HERE
-- **Which of my Milestone 1 form controls are NOT fields of an item, and why:** YOUR ANSWER HERE
+**Fields, and what each one holds (one line each):** 
+- `id`: Unique identifier for each selection update.
+- `program`: Name of the immigration program.
+- `stream`: Name of the immigration stream or selection category.
+- `date`: Selection date or intake closing date.
+- `invitations`: Number of invitations issued or community recommendations.
+- `cutoffScore`: Minimum score, if published.
+- `source`: Link to the official source.
+- `reviewed`: Boolean indicating whether the update has been reviewed.
+
+**Which M1 data detail each field comes from:** The program, stream, date, invitations, cutoffScore and source fields come from my Milestone 1 data sketch in Part 2.3. The id and reviewed fields are new additions for Milestone 2 to uniquely identify records and track their review status.
+
+**Tricky-text item (id) and long-text item (id):** 
+- Tricky-text item: ID 5, containing the special character &.
+- Long-text item: ID 4, containing the full Regional Economic Development through Immigration (REDI) name.
+
+**Which of my Milestone 1 form controls are NOT fields of an item, and why:** The program and stream filter controls are used to find existing selection updates. Their selected values are not stored separately because they control which records are displayed rather than creating new records.
 
 ### 2.3 Console proof
 
 ```text
-(JSON.parse('[{"id": 1,}]')   the exact error message)
+JSON.parse('[{"id": 1,}]')
+VM499:1 Uncaught SyntaxError: Expected double-quoted property name in JSON at position 10 (line 1 column 11) (at VM499:1:11)
+    at JSON.parse (<anonymous>)
+    at <anonymous>:1:6
 ```
 ```text
-(JSON.parse('[{"id": 1}]')   the result)
+JSON.parse('[{"id": 1}]')
+[{id: 1}]
+length: 1
 ```
 
-**What is wrong with `[{"id": 1,}]`, and why would the same mistake in `data.json` break the page?** YOUR ANSWER HERE
+**What is wrong with `[{"id": 1,}]`, and why would the same mistake in `data.json` break the page?** There is an extra comma after the last property, which is not allowed in JSON. If data.json contains the same mistake, JavaScript will fail to parse the file, and the selection updates will not be displayed on the page.
 
 ### 2.4 Network panel proof
 
-- **Request method:** YOUR ANSWER HERE
-- **Status code:** YOUR ANSWER HERE
-- **Content-Type:** YOUR ANSWER HERE
-- **Size and time:** YOUR ANSWER HERE
+- **Request method:** GET
+- **Status code:** 200 OK
+- **Content-Type:** application/json; charset=UTF-8
+- **Size and time:** 3.5 kB transferred (3,150 bytes of content), 176.08 ms.
 
 ---
 
