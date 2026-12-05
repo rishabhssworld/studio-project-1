@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>PR Pathway Hub — Home</title>
     <link rel="stylesheet" href="styles.css" />
+    <script src="home.js" defer></script>
   </head>
 
   <body>
@@ -53,6 +54,18 @@
             </article>
           </li>
         </ul>
+      </section>
+
+      <section aria-labelledby="latest-heading">
+        <h2 id="latest-heading">Latest recorded selection updates</h2>
+
+        <p>Explore the three most recent updates in our dataset.</p>
+
+        <p id="latest-status" aria-live="polite"></p>
+
+        <ul id="latest-list" class="card-grid"></ul>
+
+        <a href="updates.html" class="btn">View all updates</a>
       </section>
 
       <section aria-labelledby="features-heading">

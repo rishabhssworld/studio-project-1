@@ -551,6 +551,7 @@ YOUR ANSWER HERE
 |---|---|---|---|---|
 | 1 | Selection update cards did not appear. Console showed a 404 and MIME type error | updates.html, script tag in the head| Incorrect JavaScript filename| Changed scripts.js to app.js|
 | 2 | No selection update cards appeared automatically, but calling loadItems() manually in the Console displayed all 10 cards. | app.js, Section 9 | Missing loadItems() function call. | Added loadItems(); at the bottom of app.js. |
+| 3 | Home page cards did not appear. Console showed "Unexpected end of input". | home.js, line 76 | The buildCard() function was incomplete and missing its closing bracket. | Added the missing card-building statements, return statement and closing bracket. |
 
 ### 6.5 My Milestone 1 success criteria, re-checked
 
