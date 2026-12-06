@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>PR Pathway Hub — Browse Updates</title>
     <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
   </head>
 
   <body>
@@ -27,10 +28,11 @@
           results.
         </p>
         <p id="prototype-note">
-          Student prototype: all entries below are fictional examples. Filters
-          are not active, and submitting the form will not change the results.
+          Student prototype: the records below are selected historical
+          immigration updates. Filtering functionality is currently under
+          development.
         </p>
-        <a href="#results">Skip to sample updates</a>
+        <a href="#results">Skip to selection updates</a>
       </section>
 
       <div class="updates-layout">
@@ -67,117 +69,16 @@
         </form>
 
         <section id="results" aria-labelledby="results-heading">
-          <h2 id="results-heading">Latest and past sample updates</h2>
+          <h2 id="results-heading">Latest and past selection updates</h2>
+
           <p>
-            Entries are arranged from newest to oldest within each program.
-            Numbers, dates and stream labels are illustrative. Official links
-            provide background information and do not verify these fictional
-            entries.
+            Browse recorded historical selection updates. Follow the official
+            source links to verify the information.
           </p>
 
-          <section id="express-entry" aria-labelledby="ee-heading">
-            <h3 id="ee-heading">Express Entry</h3>
+          <p id="list-status" aria-live="polite"></p>
 
-            <ul class="card-grid">
-              <li>
-                <article class="card">
-                  <h4>Latest sample selection</h4>
-                  <p class="sample-label">Fictional example</p>
-
-                  <dl>
-                    <dt>Program</dt>
-                    <dd>Express Entry</dd>
-
-                    <dt>Selection category</dt>
-                    <dd>Example category</dd>
-
-                    <dt>Date</dt>
-                    <dd>
-                      <time datetime="2026-11-10">November 10, 2026</time>
-                    </dd>
-
-                    <dt>Invitations issued</dt>
-                    <dd>1,000 — sample value</dd>
-
-                    <dt>CRS cutoff</dt>
-                    <dd>500 — sample value</dd>
-                  </dl>
-
-                  <a
-                    href="https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry.html"
-                  >
-                    Official Express Entry information
-                  </a>
-                </article>
-              </li>
-
-              <li>
-                <article class="card">
-                  <h4>Previous sample selection</h4>
-                  <p class="sample-label">Fictional example</p>
-
-                  <dl>
-                    <dt>Program</dt>
-                    <dd>Express Entry</dd>
-
-                    <dt>Selection category</dt>
-                    <dd>Example category</dd>
-
-                    <dt>Date</dt>
-                    <dd><time datetime="2026-10-20">October 20, 2026</time></dd>
-
-                    <dt>Invitations issued</dt>
-                    <dd>800 — sample value</dd>
-
-                    <dt>CRS cutoff</dt>
-                    <dd>510 — sample value</dd>
-                  </dl>
-
-                  <a
-                    href="https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry.html"
-                  >
-                    Official Express Entry information
-                  </a>
-                </article>
-              </li>
-            </ul>
-          </section>
-
-          <section id="oinp" aria-labelledby="oinp-heading">
-            <h3 id="oinp-heading">Ontario Immigrant Nominee Program</h3>
-
-            <ul class="card-grid">
-              <li>
-                <article class="card">
-                  <h4>Sample Ontario selection update</h4>
-                  <p class="sample-label">Fictional example</p>
-
-                  <dl>
-                    <dt>Program</dt>
-                    <dd>Ontario Immigrant Nominee Program</dd>
-
-                    <dt>Stream</dt>
-                    <dd>Example stream</dd>
-
-                    <dt>Date</dt>
-                    <dd><time datetime="2026-11-05">November 5, 2026</time></dd>
-
-                    <dt>Invitations issued</dt>
-                    <dd>200 — sample value</dd>
-
-                    <dt>Stream score cutoff</dt>
-                    <dd>80 — sample value; not a CRS score</dd>
-                  </dl>
-
-                  <a
-                    href="https://www.ontario.ca/page/ontario-immigrant-nominee-program-oinp"
-                  >
-                    Official OINP information
-                  </a>
-                </article>
-              </li>
-            </ul>
-          </section>
+          <ul id="item-list" class="card-grid"></ul>
         </section>
       </div>
     </main>

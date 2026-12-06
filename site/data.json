@@ -1,0 +1,102 @@
+[
+  {
+    "id": 1,
+    "program": "OINP",
+    "stream": "Foreign Worker Stream - Eastern Ontario",
+    "date": "2025-12-11",
+    "invitations": 89,
+    "cutoffScore": 54,
+    "source": "https://www.ontario.ca/page/invitations-apply-oinp",
+    "reviewed": false
+  },
+  {
+    "id": 2,
+    "program": "OINP",
+    "stream": "Foreign Worker Stream - Northern Ontario",
+    "date": "2025-12-11",
+    "invitations": 29,
+    "cutoffScore": 51,
+    "source": "https://www.ontario.ca/page/invitations-apply-oinp",
+    "reviewed": false
+  },
+  {
+    "id": 3,
+    "program": "OINP",
+    "stream": "International Student Stream - Eastern Ontario",
+    "date": "2025-12-11",
+    "invitations": 93,
+    "cutoffScore": 77,
+    "source": "https://www.ontario.ca/page/invitations-apply-oinp",
+    "reviewed": false
+  },
+  {
+    "id": 4,
+    "program": "OINP",
+    "stream": "Foreign Worker Stream - Regional Economic Development through Immigration (REDI)",
+    "date": "2025-12-10",
+    "invitations": 29,
+    "cutoffScore": 45,
+    "source": "https://www.ontario.ca/page/invitations-apply-oinp",
+    "reviewed": false
+  },
+  {
+    "id": 5,
+    "program": "OINP",
+    "stream": "Foreign Worker Stream - Healthcare & Early Childhood Education",
+    "date": "2025-12-10",
+    "invitations": 398,
+    "cutoffScore": 49,
+    "source": "https://www.ontario.ca/page/invitations-apply-oinp",
+    "reviewed": false
+  },
+  {
+    "id": 6,
+    "program": "Express Entry",
+    "stream": "French Language Proficiency",
+    "date": "2025-10-06",
+    "invitations": 4500,
+    "cutoffScore": 432,
+    "source": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds/invitations.html?q=371",
+    "reviewed": false
+  },
+  {
+    "id": 7,
+    "program": "Express Entry",
+    "stream": "French Language Proficiency",
+    "date": "2025-03-21",
+    "invitations": 7500,
+    "cutoffScore": 379,
+    "source": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds/invitations.html?q=341",
+    "reviewed": false
+  },
+  {
+    "id": 8,
+    "program": "Express Entry",
+    "stream": "Healthcare and Social Services Occupations",
+    "date": "2025-05-02",
+    "invitations": 500,
+    "cutoffScore": 510,
+    "source": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds/invitations.html?q=345",
+    "reviewed": false
+  },
+  {
+    "id": 9,
+    "program": "RCIP",
+    "stream": "Sudbury - Intake 1",
+    "date": "2025-06-27",
+    "invitations": 66,
+    "cutoffScore": 84,
+    "source": "https://investsudbury.ca/why-sudbury/newcomers/rcip-and-fcip-candidates/",
+    "reviewed": false
+  },
+  {
+    "id": 10,
+    "program": "RCIP",
+    "stream": "Sudbury - Intake 2",
+    "date": "2025-07-18",
+    "invitations": 77,
+    "cutoffScore": 83,
+    "source": "https://investsudbury.ca/why-sudbury/newcomers/rcip-and-fcip-candidates/",
+    "reviewed": false
+  }
+]

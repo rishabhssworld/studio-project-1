@@ -125,31 +125,150 @@ v0.1.0
 > Paste the whole file. 8 to 12 items. Note which item has the tricky text and which has the long text.
 
 ```json
-YOUR ANSWER HERE
+[
+  {
+    "id": 1,
+    "program": "OINP",
+    "stream": "Foreign Worker Stream - Eastern Ontario",
+    "date": "2025-12-11",
+    "invitations": 89,
+    "cutoffScore": 54,
+    "source": "https://www.ontario.ca/page/invitations-apply-oinp",
+    "reviewed": false
+  },
+  {
+    "id": 2,
+    "program": "OINP",
+    "stream": "Foreign Worker Stream - Northern Ontario",
+    "date": "2025-12-11",
+    "invitations": 29,
+    "cutoffScore": 51,
+    "source": "https://www.ontario.ca/page/invitations-apply-oinp",
+    "reviewed": false
+  },
+  {
+    "id": 3,
+    "program": "OINP",
+    "stream": "International Student Stream - Eastern Ontario",
+    "date": "2025-12-11",
+    "invitations": 93,
+    "cutoffScore": 77,
+    "source": "https://www.ontario.ca/page/invitations-apply-oinp",
+    "reviewed": false
+  },
+  {
+    "id": 4,
+    "program": "OINP",
+    "stream": "Foreign Worker Stream - Regional Economic Development through Immigration (REDI)",
+    "date": "2025-12-10",
+    "invitations": 29,
+    "cutoffScore": 45,
+    "source": "https://www.ontario.ca/page/invitations-apply-oinp",
+    "reviewed": false
+  },
+  {
+    "id": 5,
+    "program": "OINP",
+    "stream": "Foreign Worker Stream - Healthcare & Early Childhood Education",
+    "date": "2025-12-10",
+    "invitations": 398,
+    "cutoffScore": 49,
+    "source": "https://www.ontario.ca/page/invitations-apply-oinp",
+    "reviewed": false
+  },
+  {
+    "id": 6,
+    "program": "Express Entry",
+    "stream": "French Language Proficiency",
+    "date": "2025-10-06",
+    "invitations": 4500,
+    "cutoffScore": 432,
+    "source": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds/invitations.html?q=371",
+    "reviewed": false
+  },
+  {
+    "id": 7,
+    "program": "Express Entry",
+    "stream": "French Language Proficiency",
+    "date": "2025-03-21",
+    "invitations": 7500,
+    "cutoffScore": 379,
+    "source": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds/invitations.html?q=341",
+    "reviewed": false
+  },
+  {
+    "id": 8,
+    "program": "Express Entry",
+    "stream": "Healthcare and Social Services Occupations",
+    "date": "2025-05-02",
+    "invitations": 500,
+    "cutoffScore": 510,
+    "source": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds/invitations.html?q=345",
+    "reviewed": false
+  },
+  {
+    "id": 9,
+    "program": "RCIP",
+    "stream": "Sudbury - Intake 1",
+    "date": "2025-06-27",
+    "invitations": 66,
+    "cutoffScore": 84,
+    "source": "https://investsudbury.ca/why-sudbury/newcomers/rcip-and-fcip-candidates/",
+    "reviewed": false
+  },
+  {
+    "id": 10,
+    "program": "RCIP",
+    "stream": "Sudbury - Intake 2",
+    "date": "2025-07-18",
+    "invitations": 77,
+    "cutoffScore": 83,
+    "source": "https://investsudbury.ca/why-sudbury/newcomers/rcip-and-fcip-candidates/",
+    "reviewed": false
+  }
+]
 ```
 
-- **Fields, and what each one holds (one line each):** YOUR ANSWER HERE
-- **Which M1 data detail each field comes from:** YOUR ANSWER HERE
-- **Tricky-text item (id) and long-text item (id):** YOUR ANSWER HERE
-- **Which of my Milestone 1 form controls are NOT fields of an item, and why:** YOUR ANSWER HERE
+**Fields, and what each one holds (one line each):** 
+- `id`: Unique identifier for each selection update.
+- `program`: Name of the immigration program.
+- `stream`: Name of the immigration stream or selection category.
+- `date`: Selection date or intake closing date.
+- `invitations`: Number of invitations issued or community recommendations.
+- `cutoffScore`: Minimum score, if published.
+- `source`: Link to the official source.
+- `reviewed`: Boolean indicating whether the update has been reviewed.
+
+**Which M1 data detail each field comes from:** The program, stream, date, invitations, cutoffScore and source fields come from my Milestone 1 data sketch in Part 2.3. The id and reviewed fields are new additions for Milestone 2 to uniquely identify records and track their review status.
+
+**Tricky-text item (id) and long-text item (id):** 
+- Tricky-text item: ID 5, containing the special character &.
+- Long-text item: ID 4, containing the full Regional Economic Development through Immigration (REDI) name.
+
+**Which of my Milestone 1 form controls are NOT fields of an item, and why:** The program and stream filter controls are used to find existing selection updates. Their selected values are not stored separately because they control which records are displayed rather than creating new records.
 
 ### 2.3 Console proof
 
 ```text
-(JSON.parse('[{"id": 1,}]')   the exact error message)
+JSON.parse('[{"id": 1,}]')
+VM499:1 Uncaught SyntaxError: Expected double-quoted property name in JSON at position 10 (line 1 column 11) (at VM499:1:11)
+    at JSON.parse (<anonymous>)
+    at <anonymous>:1:6
 ```
 ```text
-(JSON.parse('[{"id": 1}]')   the result)
+JSON.parse('[{"id": 1}]')
+[{id: 1}]
+length: 1
 ```
 
-**What is wrong with `[{"id": 1,}]`, and why would the same mistake in `data.json` break the page?** YOUR ANSWER HERE
+**What is wrong with `[{"id": 1,}]`, and why would the same mistake in `data.json` break the page?** There is an extra comma after the last property, which is not allowed in JSON. If data.json contains the same mistake, JavaScript will fail to parse the file, and the selection updates will not be displayed on the page.
 
 ### 2.4 Network panel proof
 
-- **Request method:** YOUR ANSWER HERE
-- **Status code:** YOUR ANSWER HERE
-- **Content-Type:** YOUR ANSWER HERE
-- **Size and time:** YOUR ANSWER HERE
+- **Request method:** GET
+- **Status code:** 200 OK
+- **Content-Type:** application/json; charset=UTF-8
+- **Size and time:** 3.5 kB transferred (3,150 bytes of content), 176.08 ms.
 
 ---
 
@@ -158,7 +277,119 @@ YOUR ANSWER HERE
 ### 3.1 My code
 
 ```js
-YOUR ANSWER HERE
+/* ==========================================================
+   Core page script (Studio Project 1, Milestone 2)
+   Fill in the sections in order. Commit after each one.
+   Plain JavaScript only. const first. === always.
+   Text from the file or from a visitor goes in with textContent.
+   ========================================================== */
+
+/* 1. ELEMENTS (all your const lines together; the ids must match your HTML) */
+const itemList = document.querySelector("#item-list");
+const listStatus = document.querySelector("#list-status");
+
+
+/* 2. STATE (the data lives here; the page is only a picture of it) */
+let items = [];
+
+
+/* 3. BUILD ONE CARD (createElement, textContent, appendChild) */
+function buildCard(item) {
+  const li = document.createElement("li");
+
+  const card = document.createElement("article");
+  card.classList.add("card");
+
+  const heading = document.createElement("h3");
+  heading.textContent = item.program;
+
+  const stream = document.createElement("p");
+  stream.textContent = item.stream;
+
+  const date = document.createElement("p");
+  date.textContent = "Date: " + item.date;
+
+  const invitations = document.createElement("p");
+
+  if (item.program === "RCIP") {
+    date.textContent = "Intake closing date: " + item.date;
+    invitations.textContent = "Candidates recommended: " + item.invitations;
+  } else {
+    invitations.textContent = "Invitations issued: " + item.invitations;
+  }
+
+  const score = document.createElement("p");
+  score.textContent = "Cutoff score: " + (item.cutoffScore ?? "Not published");
+
+  const source = document.createElement("a");
+  source.href = item.source;
+  source.textContent = "Official source";
+
+  card.appendChild(heading);
+  card.appendChild(stream);
+  card.appendChild(date);
+  card.appendChild(invitations);
+  card.appendChild(score);
+  card.appendChild(source);
+
+  li.appendChild(card);
+
+  return li;
+}
+
+
+/* 4. SHOW THE LIST (empty the list, then add one card per item) */
+function renderItems(list) {
+  itemList.textContent = "";
+
+  for (const item of list) {
+    itemList.appendChild(buildCard(item));
+  }
+}
+
+
+/* 5. LOAD THE DATA (async function, fetch, response.ok, try/catch) */
+async function loadItems() {
+  listStatus.textContent = "Loading selection updates...";
+
+  try {
+    const response = await fetch("data.json");
+
+    if (!response.ok) {
+      throw new Error("HTTP error: " + response.status);
+    }
+
+    items = await response.json();
+
+    items.sort((a, b) => b.date.localeCompare(a.date));
+
+    renderItems(items);
+
+    if (items.length === 0) {
+      listStatus.textContent = "No selection updates available.";
+    } else {
+      listStatus.textContent = "";
+    }
+  } catch (error) {
+    console.error(error);
+    listStatus.textContent =
+      "Unable to load selection updates. Please try again later.";
+  }
+}
+
+
+/* 6. FIND (filterItems: trim, lowercase, includes, count, no-match message) */
+
+
+/* 7. ADD (submit event, preventDefault, validate in order, push to items) */
+
+
+/* 8. MARK AND TALLY (toggle the true/false field, rewrite the tally line) */
+
+
+/* 9. START (call your load function once, at the bottom) */
+loadItems();
+
 ```
 
 ### 3.2 Home page code
@@ -169,18 +400,31 @@ YOUR ANSWER HERE
 
 ### 3.3 Live Server or file://
 
-- **The Console message when I opened the core page by double-clicking it (file://):** YOUR ANSWER HERE
+- **The Console message when I opened the core page by double-clicking it (file://):** 
+Access to fetch at 'file:///.../site/data.json' from origin 'null' has been blocked by CORS policy.
+
+Failed to load resource: net::ERR_FAILED
+
+TypeError: Failed to fetch
+    at loadItems (app.js:77:28)
+    at app.js:112:1
 
 ### 3.4 Console proof
 
 ```text
 (document.querySelectorAll("#item-list article").length)
+document.querySelectorAll("#item-list article").length
+10
+
 ```
 ```text
-(the message I see when the path is wrong, for example "dta.json")
+Failed to load resource: the server responded with a status of 404 (Not Found)
+
+Error: HTTP error: 404
+    at loadItems (app.js:76:13)
 ```
 ```text
-(the message I see when data.json has a trailing comma)
+SyntaxError: Expected double-quoted property name in JSON at position 3147 (line 101 column 3) (at VM852:101:3)
 ```
 ```text
 (the message I see when data.json is []  )
@@ -188,14 +432,14 @@ YOUR ANSWER HERE
 
 ### 3.5 Breakpoint
 
-- **Where I put the breakpoint (file and line):** YOUR ANSWER HERE
-- **One sentence on what I saw in the Scope panel and what it told me:** YOUR ANSWER HERE
+- **Where I put the breakpoint (file and line):** app.js, line 81, before sorting the items array.
+- **One sentence on what I saw in the Scope panel and what it told me:** I saw that the response status was 200 and the items array contained 10 objects, confirming that the JSON data was successfully loaded and parsed before rendering.
 
 ### 3.6 Explain
 
-- **Why does `fetch()` not reject on a 404, and what do I check instead?** YOUR ANSWER HERE
-- **Why are there two `await` lines (fetch and `.json()`)?** YOUR ANSWER HERE
-- **What did I see on Slow 3G, and why did the page not freeze?** YOUR ANSWER HERE
+- **Why does `fetch()` not reject on a 404, and what do I check instead?** Fetch does not reject on a 404 because the server still returns an HTTP response. I check response.ok to determine whether the request was successful. If it is false, I throw an error that is handled by the catch block.
+- **Why are there two `await` lines (fetch and `.json()`)?** The first await waits for the server to return a response. The second await waits for the response body to be read and converted from JSON into a JavaScript array.
+- **What did I see on Slow 3G, and why did the page not freeze?** When I tested the page using 3G network throttling, the "Loading selection updates..." message appeared before the cards were displayed. The page did not freeze because fetch uses asynchronous operations, allowing the browser to remain responsive while waiting for the data.
 
 ```text
 (git log v0.1.0..HEAD --oneline | wc -l   after the merge of feature/show-items: expect about 12)
@@ -315,7 +559,9 @@ YOUR ANSWER HERE
 
 | # | What I saw | Where I found it (file and line) | Cause | Fix |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 | Selection update cards did not appear. Console showed a 404 and MIME type error | updates.html, script tag in the head| Incorrect JavaScript filename| Changed scripts.js to app.js|
+| 2 | No selection update cards appeared automatically, but calling loadItems() manually in the Console displayed all 10 cards. | app.js, Section 9 | Missing loadItems() function call. | Added loadItems(); at the bottom of app.js. |
+| 3 | Home page cards did not appear. Console showed "Unexpected end of input". | home.js, line 76 | The buildCard() function was incomplete and missing its closing bracket. | Added the missing card-building statements, return statement and closing bracket. |
 
 ### 6.5 My Milestone 1 success criteria, re-checked
 
