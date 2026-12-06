@@ -14,6 +14,15 @@ const streamSelect = document.querySelector("#stream");
 const filterForm = document.querySelector("#filter-form");
 const resultCount = document.querySelector("#result-count");
 const noResults = document.querySelector("#no-results");
+const addForm = document.querySelector("#add-form");
+const addProgram = document.querySelector("#add-program");
+const addStream = document.querySelector("#add-stream");
+const addDate = document.querySelector("#add-date");
+const addInvitations = document.querySelector("#add-invitations");
+const addScore = document.querySelector("#add-score");
+const addSource = document.querySelector("#add-source");
+const formMessage = document.querySelector("#form-message");
+const tally = document.querySelector("#tally");
 
 /* 2. STATE (the data lives here; the page is only a picture of it) */
 let items = [];
@@ -46,9 +55,16 @@ function buildCard(item) {
   const score = document.createElement("p");
   score.textContent = "Cutoff score: " + (item.cutoffScore ?? "Not published");
 
-  const source = document.createElement("a");
-  source.href = item.source;
-  source.textContent = "Official source";
+  const source = document.createElement("p");
+
+  if (item.source && item.source.startsWith("https://")) {
+    const link = document.createElement("a");
+    link.href = item.source;
+    link.textContent = "Source link";
+    source.appendChild(link);
+  } else {
+    source.textContent = "No source provided.";
+  }
 
   card.appendChild(heading);
   card.appendChild(stream);
@@ -56,6 +72,27 @@ function buildCard(item) {
   card.appendChild(invitations);
   card.appendChild(score);
   card.appendChild(source);
+
+  const reviewStatus = document.createElement("p");
+  reviewStatus.textContent = item.reviewed ? "Reviewed" : "Not reviewed";
+
+  const reviewButton = document.createElement("button");
+  reviewButton.type = "button";
+  reviewButton.classList.add("btn");
+
+  reviewButton.textContent = item.reviewed
+    ? "Mark as not reviewed"
+    : "Mark as reviewed";
+
+  card.classList.toggle("done", item.reviewed);
+
+  reviewButton.addEventListener("click", () => {
+    item.reviewed = !item.reviewed;
+    filterItems();
+  });
+
+  card.appendChild(reviewStatus);
+  card.appendChild(reviewButton);
 
   li.appendChild(card);
 
@@ -165,6 +202,8 @@ function filterItems() {
     "hidden",
     filteredItems.length > 0 || items.length === 0,
   );
+
+  updateTally();
 }
 
 itemSearch.addEventListener("input", filterItems);
@@ -182,8 +221,107 @@ filterForm.addEventListener("submit", (event) => {
 });
 
 /* 7. ADD (submit event, preventDefault, validate in order, push to items) */
+function showError(field, message) {
+  formMessage.textContent = message;
+  field.focus();
+}
+
+addForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  formMessage.textContent = "";
+
+  const program = addProgram.value;
+  const stream = addStream.value.trim();
+  const date = addDate.value;
+  const invitationsText = addInvitations.value.trim();
+  const invitations = Number(invitationsText);
+  const scoreText = addScore.value.trim();
+  const cutoffScore = scoreText === "" ? null : Number(scoreText);
+  const source = addSource.value.trim();
+
+  if (program === "") {
+    showError(addProgram, "Please select a program.");
+    return;
+  }
+
+  if (stream === "") {
+    showError(addStream, "Please enter a stream name.");
+    return;
+  }
+
+  if (date === "" || !addDate.validity.valid) {
+    showError(addDate, "Please enter a valid selection date.");
+    return;
+  }
+
+  if (
+    invitationsText === "" ||
+    !Number.isInteger(invitations) ||
+    invitations <= 0
+  ) {
+    showError(addInvitations, "Please enter a valid number of invitations.");
+    return;
+  }
+
+  if (
+    addScore.validity.badInput ||
+    (cutoffScore !== null &&
+      (!Number.isInteger(cutoffScore) || cutoffScore < 0))
+  ) {
+    showError(addScore, "Please enter a valid cutoff score.");
+    return;
+  }
+
+  if (source !== "") {
+    try {
+      const url = new URL(source);
+
+      if (url.protocol !== "https:") {
+        throw new Error("Invalid protocol");
+      }
+    } catch {
+      showError(addSource, "Please enter a valid HTTPS URL.");
+      return;
+    }
+  }
+
+  const newItem = {
+    id: Math.max(0, ...items.map((item) => item.id)) + 1,
+    program: program,
+    stream: stream,
+    date: date,
+    invitations: invitations,
+    cutoffScore: cutoffScore,
+    source: source,
+    reviewed: false,
+  };
+
+  items.push(newItem);
+  items.sort((a, b) => b.date.localeCompare(a.date));
+
+  const previousStream = streamSelect.value;
+
+  populateStreams();
+  streamSelect.value = previousStream;
+  filterItems();
+
+  addForm.reset();
+  formMessage.textContent = "";
+  addProgram.focus();
+});
 
 /* 8. MARK AND TALLY (toggle the true/false field, rewrite the tally line) */
+function updateTally() {
+  const reviewedCount = items.filter((item) => item.reviewed).length;
+
+  tally.textContent =
+    "Reviewed: " +
+    reviewedCount +
+    " of " +
+    items.length +
+    " selection updates.";
+}
 
 /* 9. START (call your load function once, at the bottom) */
 loadItems();

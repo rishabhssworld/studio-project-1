@@ -85,6 +85,7 @@
 
           <p id="list-status" aria-live="polite"></p>
           <p id="result-count" aria-live="polite"></p>
+          <p id="tally" aria-live="polite"></p>
 
           <p id="no-results" class="hidden" aria-live="polite">
             No selection updates match your search.
@@ -93,6 +94,60 @@
           <ul id="item-list" class="card-grid"></ul>
         </section>
       </div>
+      <section aria-labelledby="add-heading">
+        <h2 id="add-heading">Add a selection update</h2>
+        <p>
+          Add a temporary selection update for this session. New records are not
+          saved permanently or officially verified.
+        </p>
+
+        <form id="add-form" novalidate>
+          <fieldset>
+            <legend>Selection update details</legend>
+
+            <div class="form-group">
+              <label for="add-program">Program</label>
+              <select id="add-program" name="program">
+                <option value="">Select a program</option>
+                <option value="Express Entry">Express Entry</option>
+                <option value="OINP">OINP</option>
+                <option value="RCIP">RCIP</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="add-stream">Stream or selection category</label>
+              <input type="text" id="add-stream" name="stream" />
+            </div>
+
+            <div class="form-group">
+              <label for="add-date">Selection or intake closing date</label>
+              <input type="date" id="add-date" name="date" />
+            </div>
+
+            <div class="form-group">
+              <label for="add-invitations">
+                Invitations issued or candidates recommended
+              </label>
+              <input type="number" id="add-invitations" name="invitations" />
+            </div>
+
+            <div class="form-group">
+              <label for="add-score">Cutoff score (optional)</label>
+              <input type="number" id="add-score" name="score" />
+            </div>
+
+            <div class="form-group">
+              <label for="add-source">Official-source URL (optional)</label>
+              <input type="url" id="add-source" name="source" />
+            </div>
+
+            <p id="form-message" class="message" role="alert"></p>
+
+            <button type="submit" class="btn">Add update</button>
+          </fieldset>
+        </form>
+      </section>
     </main>
 
     <footer>
