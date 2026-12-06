@@ -75,6 +75,7 @@ v0.1.0
 | 3 | Selection date | Date | A valid date must be entered | Please enter a valid selection date |
 | 4 | Invitations issued | Number | Whole number greater than zero | Please enter a valid number of invitations |
 | 5 | Cutoff score | Number | Optional; non-negative whole number if provided | Please enter a valid cutoff score |
+| 6 | Official-source URL | URL | Optional; must be a valid HTTPS URL if provided. | Please enter a valid HTTPS URL. |
 
 - **What a good add does (list every change on the page):** Adds a new selection update to the list, updates the result count and tally, applies the current search and filters, clears the form and error message, and returns focus to the first field. The new update is initially marked as not reviewed.
 - **The mark state (what the true/false field means, and the words for each state):** True means "Reviewed" and false means "Not reviewed". Users can switch between both states.
@@ -104,6 +105,7 @@ v0.1.0
 | A6 | Add | Enter a negative or decimal cutoff score | Please enter a valid cutoff score |
 | A7 | Add | Mark an update as reviewed and then unmark it | The review status and tally change correctly |
 | A8 | Add | Refresh the page after adding an update | The newly added update disappears |
+| A9 | Add | Enter an invalid official-source URL with all other fields valid. | Please enter a valid HTTPS URL. No new card is added. |
 
 
 ### 1.5 "Done when" checklists
@@ -609,26 +611,272 @@ false
 ### 5.1 My code
 
 ```js
-YOUR ANSWER HERE
+const addForm = document.querySelector("#add-form");
+const addProgram = document.querySelector("#add-program");
+const addStream = document.querySelector("#add-stream");
+const addDate = document.querySelector("#add-date");
+const addInvitations = document.querySelector("#add-invitations");
+const addScore = document.querySelector("#add-score");
+const addSource = document.querySelector("#add-source");
+const formMessage = document.querySelector("#form-message");
+const tally = document.querySelector("#tally");
+
+function buildCard(item) {
+  const li = document.createElement("li");
+
+  const card = document.createElement("article");
+  card.classList.add("card");
+
+  const heading = document.createElement("h3");
+  heading.textContent = item.program;
+
+  const stream = document.createElement("p");
+  stream.textContent = item.stream;
+
+  const date = document.createElement("p");
+  date.textContent = "Date: " + item.date;
+
+  const invitations = document.createElement("p");
+
+  if (item.program === "RCIP") {
+    date.textContent = "Intake closing date: " + item.date;
+    invitations.textContent = "Candidates recommended: " + item.invitations;
+  } else {
+    invitations.textContent = "Invitations issued: " + item.invitations;
+  }
+
+  const score = document.createElement("p");
+  score.textContent = "Cutoff score: " + (item.cutoffScore ?? "Not published");
+
+  const source = document.createElement("p");
+
+  if (item.source && item.source.startsWith("https://")) {
+    const link = document.createElement("a");
+    link.href = item.source;
+    link.textContent = "Source link";
+    source.appendChild(link);
+  } else {
+    source.textContent = "No source provided.";
+  }
+
+  card.appendChild(heading);
+  card.appendChild(stream);
+  card.appendChild(date);
+  card.appendChild(invitations);
+  card.appendChild(score);
+  card.appendChild(source);
+
+  const reviewStatus = document.createElement("p");
+  reviewStatus.textContent = item.reviewed ? "Reviewed" : "Not reviewed";
+
+  const reviewButton = document.createElement("button");
+  reviewButton.type = "button";
+  reviewButton.classList.add("btn");
+
+  reviewButton.textContent = item.reviewed
+    ? "Mark as not reviewed"
+    : "Mark as reviewed";
+
+  card.classList.toggle("done", item.reviewed);
+
+  reviewButton.addEventListener("click", () => {
+    item.reviewed = !item.reviewed;
+    filterItems();
+  });
+
+  card.appendChild(reviewStatus);
+  card.appendChild(reviewButton);
+
+  li.appendChild(card);
+
+  return li;
+}
+
+function filterItems() {
+  const search = itemSearch.value.trim().toLowerCase();
+  const selectedProgram = programSelect.value;
+  const selectedStream = streamSelect.value;
+
+  const filteredItems = items.filter((item) => {
+    const matchesSearch =
+      item.program.toLowerCase().includes(search) ||
+      item.stream.toLowerCase().includes(search);
+
+    const matchesProgram =
+      selectedProgram === "" || item.program === selectedProgram;
+
+    const matchesStream =
+      selectedStream === "" || item.stream === selectedStream;
+
+    return matchesSearch && matchesProgram && matchesStream;
+  });
+
+  renderItems(filteredItems);
+
+  resultCount.textContent =
+    "Showing " + filteredItems.length + " of " +
+    items.length + " selection updates.";
+
+  noResults.classList.toggle(
+    "hidden",
+    filteredItems.length > 0 || items.length === 0
+  );
+
+  updateTally();
+}
+  
+  addForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  formMessage.textContent = "";
+
+  const program = addProgram.value;
+  const stream = addStream.value.trim();
+  const date = addDate.value;
+  const invitationsText = addInvitations.value.trim();
+  const invitations = Number(invitationsText);
+  const scoreText = addScore.value.trim();
+  const cutoffScore = scoreText === "" ? null : Number(scoreText);
+  const source = addSource.value.trim();
+
+  if (program === "") {
+    showError(addProgram, "Please select a program.");
+    return;
+  }
+
+  if (stream === "") {
+    showError(addStream, "Please enter a stream name.");
+    return;
+  }
+
+  if (date === "" || !addDate.validity.valid) {
+    showError(addDate, "Please enter a valid selection date.");
+    return;
+  }
+
+  if (
+    invitationsText === "" ||
+    !Number.isInteger(invitations) ||
+    invitations <= 0
+  ) {
+    showError(addInvitations, "Please enter a valid number of invitations.");
+    return;
+  }
+
+  if (
+    addScore.validity.badInput ||
+    (cutoffScore !== null &&
+      (!Number.isInteger(cutoffScore) || cutoffScore < 0))
+  ) {
+    showError(addScore, "Please enter a valid cutoff score.");
+    return;
+  }
+
+  if (source !== "") {
+    try {
+      const url = new URL(source);
+
+      if (url.protocol !== "https:") {
+        throw new Error("Invalid protocol");
+      }
+    } catch {
+      showError(addSource, "Please enter a valid HTTPS URL.");
+      return;
+    }
+  }
+
+  const newItem = {
+    id: Math.max(0, ...items.map((item) => item.id)) + 1,
+    program: program,
+    stream: stream,
+    date: date,
+    invitations: invitations,
+    cutoffScore: cutoffScore,
+    source: source,
+    reviewed: false,
+  };
+
+  items.push(newItem);
+  items.sort((a, b) => b.date.localeCompare(a.date));
+
+  const previousStream = streamSelect.value;
+
+  populateStreams();
+  streamSelect.value = previousStream;
+  filterItems();
+
+  addForm.reset();
+  formMessage.textContent = "";
+  addProgram.focus();
+});
+
+function updateTally() {
+  const reviewedCount = items.filter((item) => item.reviewed).length;
+
+  tally.textContent =
+    "Reviewed: " +
+    reviewedCount +
+    " of " +
+    items.length +
+    " selection updates.";
+}
 ```
 
 ### 5.2 Console proof
 
 ```text
 (document.querySelector("#form-message").textContent   after each refused input in tests A1 to A4)
+document.querySelector("#form-message").textContent
+
+A1 — No program selected:
+'Please select a program.'
+
+A2 — Empty stream name:
+'Please enter a stream name.'
+
+A3 — Empty date:
+'Please enter a valid selection date.'
+
+A4 — Invalid invitations:
+'Please enter a valid number of invitations.'
+
+A6 — Invalid cutoff score:
+'Please enter a valid cutoff score.'
+
+A9 — Invalid source URL:
+'Please enter a valid HTTPS URL.'
 ```
 ```text
-(document.querySelector("#item-list").textContent.trim()   after my own good add, and after the <b>Ana</b> add)
+document.querySelector("#item-list").textContent.trim()
+
+After adding a valid record:
+'RCIPSudbury - Test UpdateIntake closing date: 2026-12-05Candidates recommended: 75Cutoff score: 85No source provided.Not reviewedMark as reviewed...'
+
+After adding <b>Ana</b>:
+'...RCIP<b>Ana</b>Intake closing date: 2026-12-05Candidates recommended: 75Cutoff score: 85No source provided.Not reviewedMark as reviewed...'
 ```
 ```text
-(document.querySelector("#tally").textContent   after load, after one mark, after one unmark)
+document.querySelector("#tally").textContent
+
+On page load:
+'Reviewed: 0 of 10 selection updates.'
+
+After marking one card:
+'Reviewed: 1 of 10 selection updates.'
+
+After unmarking the card:
+'Reviewed: 0 of 10 selection updates.'
+
+After refreshing the page:
+items.length
+10
 ```
 
 ### 5.3 Explain
 
-- **Why do I listen for `submit` on the form and not `click` on the button?** YOUR ANSWER HERE
-- **Why does `Number("")` need a check before `Number.isInteger()`?** YOUR ANSWER HERE
-- **Why must the mark state live in the `items` array and not only in a CSS class?** YOUR ANSWER HERE
+- **Why do I listen for `submit` on the form and not `click` on the button?** The submit event handles both clicking the submit button and pressing Enter. Using preventDefault() stops the page from reloading and allows JavaScript to validate the form first.
+- **Why does `Number("")` need a check before `Number.isInteger()`?** Number("") returns 0, which is an integer. Checking for an empty input first prevents JavaScript from treating missing information as a valid number.
+- **Why must the mark state live in the `items` array and not only in a CSS class?** The items array stores the actual review status of each record. If the status is stored only in a CSS class, it will be lost when the cards are recreated during filtering.
 
 ```text
 (git log v0.1.0..HEAD --oneline | wc -l   after the merge of feature/add-items: expect about 26)
@@ -684,6 +932,7 @@ YOUR ANSWER HERE
 | 1 | Selection update cards did not appear. Console showed a 404 and MIME type error | updates.html, script tag in the head| Incorrect JavaScript filename| Changed scripts.js to app.js|
 | 2 | No selection update cards appeared automatically, but calling loadItems() manually in the Console displayed all 10 cards. | app.js, Section 9 | Missing loadItems() function call. | Added loadItems(); at the bottom of app.js. |
 | 3 | Home page cards did not appear. Console showed "Unexpected end of input". | home.js, line 76 | The buildCard() function was incomplete and missing its closing bracket. | Added the missing card-building statements, return statement and closing bracket. |
+| 4 | Review tally remained empty. | app.js, filterItems() | updateTally() was placed after the return statement inside the filter callback, making it unreachable. | Moved updateTally() to the end of filterItems(). |
 
 ### 6.5 My Milestone 1 success criteria, re-checked
 
