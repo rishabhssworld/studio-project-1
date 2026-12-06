@@ -29,27 +29,38 @@
         </p>
         <p id="prototype-note">
           Student prototype: the records below are selected historical
-          immigration updates. Filtering functionality is currently under
-          development.
+          immigration updates. Use the search box and dropdown menus to find
+          relevant selection updates.
         </p>
         <a href="#results">Skip to selection updates</a>
       </section>
 
       <div class="updates-layout">
         <form
+          id="filter-form"
           action="updates.html"
           method="get"
           aria-describedby="prototype-note"
         >
           <fieldset>
             <legend>Filter updates</legend>
+            <div class="form-group">
+              <label for="item-search">Search updates</label>
+              <input
+                type="search"
+                id="item-search"
+                name="search"
+                placeholder="Search by program or stream"
+              />
+            </div>
 
             <div class="form-group">
               <label for="program">Program</label>
               <select id="program" name="program">
                 <option value="">All supported programs</option>
-                <option value="express-entry">Express Entry</option>
-                <option value="oinp">Ontario Immigrant Nominee Program</option>
+                <option value="Express Entry">Express Entry</option>
+                <option value="OINP">Ontario Immigrant Nominee Program</option>
+                <option value="RCIP">Rural Community Immigration Pilot</option>
               </select>
             </div>
 
@@ -57,14 +68,10 @@
               <label for="stream">Stream or selection category</label>
               <select id="stream" name="stream">
                 <option value="">All streams and categories</option>
-                <option value="ee-example">
-                  Express Entry — example category
-                </option>
-                <option value="oinp-example">OINP — example stream</option>
               </select>
             </div>
 
-            <button type="submit" class="btn">Apply filters — demo</button>
+            <button type="submit" class="btn">Apply filters</button>
           </fieldset>
         </form>
 
@@ -77,6 +84,11 @@
           </p>
 
           <p id="list-status" aria-live="polite"></p>
+          <p id="result-count" aria-live="polite"></p>
+
+          <p id="no-results" class="hidden" aria-live="polite">
+            No selection updates match your search.
+          </p>
 
           <ul id="item-list" class="card-grid"></ul>
         </section>

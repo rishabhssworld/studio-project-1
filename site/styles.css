@@ -105,13 +105,15 @@ a:hover {
 
 a:focus-visible,
 button:focus-visible,
-select:focus-visible {
+select:focus-visible,
+input:focus-visible {
   outline: 3px solid var(--color-primary);
   outline-offset: var(--focus-offset);
 }
 
 button,
-select {
+select,
+input {
   font: inherit;
 }
 
@@ -326,7 +328,8 @@ label {
   font-weight: 600;
 }
 
-select {
+select,
+input {
   display: block;
   width: 100%;
   min-width: 0;
@@ -382,4 +385,8 @@ form .btn {
   .card {
     padding: var(--space-4);
   }
+}
+
+.hidden {
+  display: none;
 }

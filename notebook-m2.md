@@ -454,13 +454,128 @@ SyntaxError: Expected double-quoted property name in JSON at position 3147 (line
 ### 4.1 My code
 
 ```js
-YOUR ANSWER HERE
+const itemSearch = document.querySelector("#item-search");
+const programSelect = document.querySelector("#program");
+const streamSelect = document.querySelector("#stream");
+const filterForm = document.querySelector("#filter-form");
+const resultCount = document.querySelector("#result-count");
+const noResults = document.querySelector("#no-results");
+
+async function loadItems() {
+  listStatus.textContent = "Loading selection updates...";
+
+  try {
+    const response = await fetch("data.json");
+
+    if (!response.ok) {
+      throw new Error("HTTP error: " + response.status);
+    }
+
+    items = await response.json();
+
+    items.sort((a, b) => b.date.localeCompare(a.date));
+
+    populateStreams();
+    filterItems();
+
+    if (items.length === 0) {
+      listStatus.textContent = "No selection updates available.";
+    } else {
+      listStatus.textContent = "";
+    }
+  } catch (error) {
+    console.error(error);
+    listStatus.textContent =
+      "Unable to load selection updates. Please try again later.";
+  }
+}
+
+function populateStreams() {
+  streamSelect.textContent = "";
+
+  const allOption = document.createElement("option");
+  allOption.value = "";
+  allOption.textContent = "All streams and categories";
+  streamSelect.appendChild(allOption);
+
+  const selectedProgram = programSelect.value;
+
+  const streamItems = items.filter(
+    (item) => selectedProgram === "" || item.program === selectedProgram,
+  );
+
+  const streams = [...new Set(streamItems.map((item) => item.stream))];
+
+  for (const stream of streams) {
+    const option = document.createElement("option");
+    option.value = stream;
+    option.textContent = stream;
+    streamSelect.appendChild(option);
+  }
+}
+
+function filterItems() {
+  const search = itemSearch.value.trim().toLowerCase();
+  const selectedProgram = programSelect.value;
+  const selectedStream = streamSelect.value;
+
+  const filteredItems = items.filter((item) => {
+    const matchesSearch =
+      item.program.toLowerCase().includes(search) ||
+      item.stream.toLowerCase().includes(search);
+
+    const matchesProgram =
+      selectedProgram === "" || item.program === selectedProgram;
+
+    const matchesStream =
+      selectedStream === "" || item.stream === selectedStream;
+
+    return matchesSearch && matchesProgram && matchesStream;
+  });
+
+  renderItems(filteredItems);
+
+  resultCount.textContent =
+    "Showing " +
+    filteredItems.length +
+    " of " +
+    items.length +
+    " selection updates.";
+
+  noResults.classList.toggle(
+    "hidden",
+    filteredItems.length > 0 || items.length === 0,
+  );
+}
+
+itemSearch.addEventListener("input", filterItems);
+
+programSelect.addEventListener("change", () => {
+  populateStreams();
+  filterItems();
+});
+
+streamSelect.addEventListener("change", filterItems);
+
+filterForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  filterItems();
+});
 ```
 
 ### 4.2 Console proof
 
 ```text
-(document.querySelector("#result-count").textContent   on load, after one search, after a nonsense search)
+document.querySelector("#no-results").classList.contains("hidden")
+
+On page load:
+true
+
+After searching OINP:
+true
+
+After searching xyz123:
+false
 ```
 ```text
 (document.querySelector("#no-results").classList.contains("hidden")   for the same three moments)
