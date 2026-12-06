@@ -400,7 +400,14 @@ YOUR ANSWER HERE
 
 ### 3.3 Live Server or file://
 
-- **The Console message when I opened the core page by double-clicking it (file://):** YOUR ANSWER HERE
+- **The Console message when I opened the core page by double-clicking it (file://):** 
+Access to fetch at 'file:///.../site/data.json' from origin 'null' has been blocked by CORS policy.
+
+Failed to load resource: net::ERR_FAILED
+
+TypeError: Failed to fetch
+    at loadItems (app.js:77:28)
+    at app.js:112:1
 
 ### 3.4 Console proof
 
@@ -411,10 +418,13 @@ document.querySelectorAll("#item-list article").length
 
 ```
 ```text
-(the message I see when the path is wrong, for example "dta.json")
+Failed to load resource: the server responded with a status of 404 (Not Found)
+
+Error: HTTP error: 404
+    at loadItems (app.js:76:13)
 ```
 ```text
-(the message I see when data.json has a trailing comma)
+SyntaxError: Expected double-quoted property name in JSON at position 3147 (line 101 column 3) (at VM852:101:3)
 ```
 ```text
 (the message I see when data.json is []  )
@@ -422,14 +432,14 @@ document.querySelectorAll("#item-list article").length
 
 ### 3.5 Breakpoint
 
-- **Where I put the breakpoint (file and line):** YOUR ANSWER HERE
-- **One sentence on what I saw in the Scope panel and what it told me:** YOUR ANSWER HERE
+- **Where I put the breakpoint (file and line):** app.js, line 81, before sorting the items array.
+- **One sentence on what I saw in the Scope panel and what it told me:** I saw that the response status was 200 and the items array contained 10 objects, confirming that the JSON data was successfully loaded and parsed before rendering.
 
 ### 3.6 Explain
 
-- **Why does `fetch()` not reject on a 404, and what do I check instead?** YOUR ANSWER HERE
-- **Why are there two `await` lines (fetch and `.json()`)?** YOUR ANSWER HERE
-- **What did I see on Slow 3G, and why did the page not freeze?** YOUR ANSWER HERE
+- **Why does `fetch()` not reject on a 404, and what do I check instead?** Fetch does not reject on a 404 because the server still returns an HTTP response. I check response.ok to determine whether the request was successful. If it is false, I throw an error that is handled by the catch block.
+- **Why are there two `await` lines (fetch and `.json()`)?** The first await waits for the server to return a response. The second await waits for the response body to be read and converted from JSON into a JavaScript array.
+- **What did I see on Slow 3G, and why did the page not freeze?** When I tested the page using 3G network throttling, the "Loading selection updates..." message appeared before the cards were displayed. The page did not freeze because fetch uses asynchronous operations, allowing the browser to remain responsive while waiting for the data.
 
 ```text
 (git log v0.1.0..HEAD --oneline | wc -l   after the merge of feature/show-items: expect about 12)
