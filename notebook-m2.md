@@ -583,18 +583,23 @@ false
 
 ### 4.3 Explain
 
-- **Why does an empty search box show every item?** YOUR ANSWER HERE
-- **Why do I filter the `items` array and not the cards on the page?** YOUR ANSWER HERE
-- **Why is `filterItems` called again inside `loadItems`?** YOUR ANSWER HERE
+- **Why does an empty search box show every item?** An empty search string matches every program and stream because includes("") returns true. Therefore, all items are displayed when no dropdown filters are selected.
+- **Why do I filter the `items` array and not the cards on the page?** The items array contains the original data. Filtering the array allows me to display matching records without losing the original data when the search changes.
+- **Why is `filterItems` called again inside `loadItems`?** The data loads asynchronously. Calling filterItems after the JSON data arrives ensures that the correct cards and result count are displayed using the loaded data.
 
 ```text
 (git log v0.1.0..HEAD --oneline | wc -l   after the merge of feature/find-items: expect about 18)
+(base) rishabhbhutani@MacBookPro studio-project-1 % git log v0.1.0..HEAD --oneline | wc -l
+
+      14
 ```
 
 ### 4.4 Pace check
 
 ```text
 (git log v0.1.0..HEAD --format='%ad' --date=short | sort -u | wc -l   halfway: you need at least two days now)
+(base) rishabhbhutani@MacBookPro studio-project-1 % git log v0.1.0..HEAD --format='%ad' --date=short | sort -u | wc -l
+       3
 ```
 
 ---
@@ -738,10 +743,10 @@ YOUR ANSWER HERE
 
 **Repository:** https://github.com/rishabhssworld/studio-project-1
 **Issue #3 (closed):** https://github.com/rishabhssworld/studio-project-1/issues/3
-**Issue #4 (closed):** https://github.com/...
+**Issue #4 (closed):** https://github.com/rishabhssworld/studio-project-1/issues/4
 **Issue #5 (closed):** https://github.com/...
 **Merged Pull Request, Show:** https://github.com/rishabhssworld/studio-project-1/pull/8
-**Merged Pull Request, Find:** https://github.com/...
+**Merged Pull Request, Find:** https://github.com/rishabhssworld/studio-project-1/pull/9
 **Merged Pull Request, Add:** https://github.com/...
 **Merged Pull Request, Polish:** https://github.com/...
 **Three open issues for the server milestone:** https://github.com/... , https://github.com/... , https://github.com/...
@@ -792,5 +797,5 @@ YOUR ANSWER HERE
 
 ## Bonus (optional)
 
-- **Level up (+3):** which one, the code, and a Console proof: YOUR ANSWER HERE
+- **Level up (+3):** which one, the code, and a Console proof: I implemented combined program and stream dropdown filtering with live text search. Selecting RCIP and searching for Sudbury displayed two records. Selecting Sudbury - Intake 1 reduced the results to one record.
 - **Live site (+2):** https://...
