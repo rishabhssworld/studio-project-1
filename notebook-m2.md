@@ -879,7 +879,8 @@ items.length
 - **Why must the mark state live in the `items` array and not only in a CSS class?** The items array stores the actual review status of each record. If the status is stored only in a CSS class, it will be lost when the cards are recreated during filtering.
 
 ```text
-(git log v0.1.0..HEAD --oneline | wc -l   after the merge of feature/add-items: expect about 26)
+(base) rishabhbhutani@MacBookPro studio-project-1 % git log v0.1.0..HEAD --oneline | wc -l
+      18
 ```
 
 ---
@@ -993,10 +994,10 @@ YOUR ANSWER HERE
 **Repository:** https://github.com/rishabhssworld/studio-project-1
 **Issue #3 (closed):** https://github.com/rishabhssworld/studio-project-1/issues/3
 **Issue #4 (closed):** https://github.com/rishabhssworld/studio-project-1/issues/4
-**Issue #5 (closed):** https://github.com/...
+**Issue #5 (closed):** https://github.com/rishabhssworld/studio-project-1/issues/5
 **Merged Pull Request, Show:** https://github.com/rishabhssworld/studio-project-1/pull/8
 **Merged Pull Request, Find:** https://github.com/rishabhssworld/studio-project-1/pull/9
-**Merged Pull Request, Add:** https://github.com/...
+**Merged Pull Request, Add:** https://github.com/rishabhssworld/studio-project-1/pull/10
 **Merged Pull Request, Polish:** https://github.com/...
 **Three open issues for the server milestone:** https://github.com/... , https://github.com/... , https://github.com/...
 **Release v0.2.0:** https://github.com/...
