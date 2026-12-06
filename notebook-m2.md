@@ -1042,21 +1042,27 @@ Passed with no errors or warnings.
 **Merged Pull Request, Add:** https://github.com/rishabhssworld/studio-project-1/pull/10
 **Merged Pull Request, Polish:** https://github.com/rishabhssworld/studio-project-1/pull/11
 **Three open issues for the server milestone:** https://github.com/rishabhssworld/studio-project-1/issues/12, https://github.com/rishabhssworld/studio-project-1/issues/13, https://github.com/rishabhssworld/studio-project-1/issues/14
-**Release v0.2.0:** https://github.com/...
+**Release v0.2.0:** https://github.com/rishabhssworld/studio-project-1/releases/tag/v0.2.0
 
 ```text
 (git log v0.1.0..HEAD --oneline | wc -l)
 (base) rishabhbhutani@MacBookPro studio-project-1 % git log v0.1.0..HEAD --oneline | wc -l
-      23
+      24
 ```
 ```text
 (git log v0.1.0..HEAD --format='%ad' --date=short | sort -u | wc -l)
 (base) rishabhbhutani@MacBookPro studio-project-1 % git log v0.1.0..HEAD --format='%ad' --date=short | sort -u | wc -l
        3
 ```
+The project exceeds the minimum requirement of 20 commits.
+However, development took place across three distinct days
+rather than the required four days. This is one area where
+I could improve my time management and development consistency.
+
 ```text
 (base) rishabhbhutani@MacBookPro studio-project-1 % git tag
 v0.1.0
+v0.2.0
 ```
 ```text
 (git branch -a)
