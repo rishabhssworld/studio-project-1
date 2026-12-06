@@ -893,36 +893,42 @@ items.length
 
 | ID | Pass or fail | If fail: what was wrong, and the commit that fixed it |
 |---|---|---|
-| S1 | | |
-| S2 | | |
-| S3 | | |
-| S4 | | |
-| S5 | | |
-| F1 | | |
-| F2 | | |
-| F3 | | |
-| F4 | | |
-| F5 | | |
-| A1 | | |
-| A2 | | |
-| A3 | | |
-| A4 | | |
-| A5 | | |
+| S1 | Pass | All 10 selection updates were displayed. |
+| S2 | Pass | The three latest recorded updates appeared on the Home page. |
+| S3 | Pass | The loading message appeared before the cards under 3G throttling. |
+| S4 | Pass | The incorrect JSON file path produced a 404 error that was handled by the application. |
+| S5 | Pass | The empty JSON array displayed the correct empty-list message. |
+| F1 | Pass | Searching OINP returned 5 of 10 records. |
+| F2 | Pass | Searching lowercase oinp with extra spaces returned the same 5 records as uppercase OINP. |
+| F3 | Pass | Searching Foreign Worker returned 4 of 10 records. |
+| F4 | Pass | Searching xyz123 returned zero records and displayed the no-match message. |
+| F5 | Pass | Selecting RCIP and searching Sudbury returned 2 records. Selecting Intake 1 reduced the results to 1. |
+| A1 | Pass | Missing program was rejected. |
+| A2 | Pass | Empty stream name was rejected. |
+| A3 | Pass | Missing selection date was rejected. |
+| A4 | Pass | Invalid invitation count was rejected. |
+| A5 | Pass | A valid record was successfully added to the list. |
+| A6 | Pass | Invalid cutoff score was rejected. |
+| A7 | Pass after fix | The tally was initially empty because updateTally() was placed after a return statement. Fixed in the commit "Implement validated update form and review tally". |
+| A8 | Pass | Refreshing the page removed temporary records and restored the original 10 records. |
+| A9 | Pass | Invalid source URL was rejected with the correct error message. |
 
 ### 6.2 Break it on purpose
 
 | Break | What I predicted | Exact Console message (or what I saw) | Cause | Fix |
 |---|---|---|---|---|
-| (a) Wrong id in a `querySelector` | | | | |
-| (b) No `await` before `response.json()` | | | | |
-| (c) No `event.preventDefault()` in the submit handler | | | | |
-| (d) No `return` after a refusal message | | | | |
+| (a) Wrong id in a `querySelector` | JavaScript will fail to find the search element. | Uncaught TypeError: Cannot read properties of null (reading 'addEventListener') at app.js:209:12 | The incorrect ID caused querySelector() to return null. | Restored the correct ID from #item-serch to #item-search. |
+| (b) No `await` before `response.json()` | Sorting will fail because items contains a Promise instead of an array. | TypeError: items.sort is not a function at loadItems (app.js:124:11) | Without await, the JSON data has not been converted into an array. | Restored await before response.json(). |
+| (c) No `event.preventDefault()` in the submit handler | The page will reload and the validation message will disappear. | Navigated to http://127.0.0.1:5500/site/updates.html?program=&stream=&date=&invitations=&score=&source= | The browser performed its default form submission. | Restored event.preventDefault() in the submit handler. |
+| (d) No `return` after a refusal message | An invalid record with an empty stream name will be added. | items.length returned 11 instead of 10. | Without return, JavaScript continued executing after displaying the validation error. | Restored the return statement. Test A2 catches this bug. |
 
 ### 6.3 Two requests compared
 
-- **The `data.json` row, status and size, when the file is there:** YOUR ANSWER HERE
-- **The same row when the file is renamed:** YOUR ANSWER HERE
-- **What changed in the response, and why my code had to check `response.ok`:** YOUR ANSWER HERE
+### 6.3 Two requests compared
+
+- **The data.json row, status and size, when the file is there:** data.json returned status 200 OK, with a transferred size of 3.5 kB and a request time of 26 ms.
+- **The same row when the file is renamed:** data.json returned status 404 Not Found, with a transferred size of 0.4 kB and a request time of 5 ms.
+- **What changed in the response, and why my code had to check response.ok:** The successful request returned the JSON data, while the unsuccessful request returned a smaller error response. Checking response.ok allowed my code to detect the 404 error and display an appropriate error message instead of trying to parse the error response as JSON.
 
 ### 6.4 Bug log
 
@@ -939,15 +945,27 @@ items.length
 
 | Success criterion (copy from Milestone 1) | Met? | Evidence (a number, a time, a Console line) |
 |---|---|---|
-| 1. | | |
-| 2. | | |
-| 3. | | |
+| At least four out of five test users can find a selected stream’s requirements and official-source link within one minute. | Not yet | Stream requirements are planned for a future milestone. Source links are available for selection updates. |
+| At least four out of five test users can find the latest recorded selection update for a chosen stream within three clicks from the Home page. | Partially met | Home page pathway links, program filters and live search work. All 10 records load successfully, but formal testing with five users has not been completed. |
+| For the first supported points calculator, all five prepared test cases produce the expected total and category breakdown calculated from the official scoring criteria. | Not yet | The points calculator is planned for a future milestone and has not been implemented. |
 
 ### 6.6 Screen sizes
 
-- **375px (no sideways page scroll, text and buttons readable):** YOUR ANSWER HERE
-- **800px:** YOUR ANSWER HERE
-- **1280px:** YOUR ANSWER HERE
+### 6.6 Screen sizes
+
+- **375px (no sideways page scroll, text and buttons readable):** Pass. The navigation and content fit the mobile screen, and the layout stacks vertically without horizontal scrolling.
+
+- **800px:** Pass. The filter panel appears beside the selection updates, and the results are displayed in a single column.
+
+- **1280px:** Pass. The filter panel appears on the left, and the selection updates are displayed in a two-column grid.
+
+Horizontal overflow was checked using the following Console command:
+
+document.documentElement.scrollWidth <= window.innerWidth
+
+375px: true
+800px: true
+1280px: true
 
 ---
 
