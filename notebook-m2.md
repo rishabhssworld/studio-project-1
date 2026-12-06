@@ -1040,24 +1040,68 @@ Passed with no errors or warnings.
 **Merged Pull Request, Show:** https://github.com/rishabhssworld/studio-project-1/pull/8
 **Merged Pull Request, Find:** https://github.com/rishabhssworld/studio-project-1/pull/9
 **Merged Pull Request, Add:** https://github.com/rishabhssworld/studio-project-1/pull/10
-**Merged Pull Request, Polish:** https://github.com/...
-**Three open issues for the server milestone:** https://github.com/... , https://github.com/... , https://github.com/...
+**Merged Pull Request, Polish:** https://github.com/rishabhssworld/studio-project-1/pull/11
+**Three open issues for the server milestone:** https://github.com/rishabhssworld/studio-project-1/issues/12, https://github.com/rishabhssworld/studio-project-1/issues/13, https://github.com/rishabhssworld/studio-project-1/issues/14
 **Release v0.2.0:** https://github.com/...
 
 ```text
 (git log v0.1.0..HEAD --oneline | wc -l)
+(base) rishabhbhutani@MacBookPro studio-project-1 % git log v0.1.0..HEAD --oneline | wc -l
+      23
 ```
 ```text
 (git log v0.1.0..HEAD --format='%ad' --date=short | sort -u | wc -l)
+(base) rishabhbhutani@MacBookPro studio-project-1 % git log v0.1.0..HEAD --format='%ad' --date=short | sort -u | wc -l
+       3
 ```
 ```text
-(git tag)
+(base) rishabhbhutani@MacBookPro studio-project-1 % git tag
+v0.1.0
 ```
 ```text
 (git branch -a)
+(base) rishabhbhutani@MacBookPro studio-project-1 % git branch -a
+  feature/add-items
+  feature/find-items
+  feature/html-pages
+  feature/polish
+  feature/responsive-css
+  feature/show-items
+* main
+  remotes/origin/HEAD -> origin/main
+  remotes/origin/feature/add-items
+  remotes/origin/feature/find-items
+  remotes/origin/feature/html-pages
+  remotes/origin/feature/polish
 ```
 ```text
 (git log --oneline --graph --all | head -25)
+(base) rishabhbhutani@MacBookPro studio-project-1 % git log --oneline --graph --all | head -25
+*   a831341 Merge pull request #11 from rishabhssworld/feature/polish
+|\  
+| * 23302bd Document validation results and responsive screenshots
+| * 286b730 Complete accessibility and JavaScript fallback checks
+|/  
+* 8407139 Complete functional testing and responsive layout checks
+* 7c10a61 Document Add feature merge and commit count
+*   2751520 Merge pull request #10 from rishabhssworld/feature/add-items
+|\  
+| * d2b8340 Document form validation and review tests
+| * 7d27473 Implement validated update form and review tally
+|/  
+* 3b0d297 Document Find feature merge and pace check
+*   21a621e Merge pull request #9 from rishabhssworld/feature/find-items
+|\  
+| * c8d65c8 Document search tests and bonus filtering feature
+| * 454512d Implement live search and combined pathway filters
+|/  
+* c1b5b4d Document Show feature merge and commit count
+*   ac8fa89 Merge pull request #8 from rishabhssworld/feature/show-items
+|\  
+| * 9ef6fd3 Document fetch tests and breakpoint observations
+| * 5c5a25b Display three latest selection updates on home page
+| * 60dd6c1 Fetch and dynamically render selection updates
+| * 0b127c2 Create selection update JSON data and document network tests
 ```
 
 ---
@@ -1066,26 +1110,27 @@ Passed with no errors or warnings.
 
 > Two to four sentences each, about your own project.
 
-1. **Async:** YOUR ANSWER HERE
-2. **Data and page:** YOUR ANSWER HERE
-3. **Validation:** YOUR ANSWER HERE
-4. **The hardest bug:** YOUR ANSWER HERE
-5. **Plan against result:** YOUR ANSWER HERE
-6. **Next milestone (what changes when `data.json` becomes a server address):** YOUR ANSWER HERE
-7. **Tools (including any AI tool, and what I did myself):** YOUR ANSWER HERE
+1. **Async:** I learned how to use async/await and fetch() to load immigration selection updates from a local JSON file. I also implemented error handling so users receive a message if the data cannot be loaded.
+2. **Data and page:** I learned how to store structured records in an array and dynamically display them using JavaScript and DOM methods. The same dataset supports the Home page, search, filtering and review functionality.
+3. **Validation:** I implemented validation to prevent missing or invalid information from being added. I also tested HTML-like text to confirm that user input is displayed as plain text rather than interpreted as HTML.
+4. **The hardest bug:** The hardest bug was the review tally not updating correctly. I discovered that updateTally() was placed after a return statement inside the filter callback, making it unreachable. Moving it outside the callback fixed the problem.
+5. **Plan against result:** I successfully implemented the Show, Find and Add features, including combined search and dropdown filtering. However, the eligibility requirements and points calculators from my original project idea remain future improvements.
+6. **Next milestone (what changes when `data.json` becomes a server address):** For the next milestone, I plan to implement a server-side API, persistent storage and administrator authentication. These improvements will allow authorized users to manage selection updates permanently and securely.
+7. **Tools (including any AI tool, and what I did myself):** I used VS Code, Live Server, Chrome DevTools, Git, GitHub and W3C validators throughout this milestone. I used ChatGPT for implementation guidance, code assistance, debugging and documentation. I personally implemented the changes in my project, ran the tests, captured screenshots and managed the commits, branches and pull requests.
 
 ### Self-assessment
 
 | Area | Points | My score | One line of justification |
 |---|---|---|---|
-| Behaviour plan and data file | 10 | | |
-| Show: fetch and render | 20 | | |
-| Find: live filter | 15 | | |
-| Add: validated form, mark and tally | 20 | | |
-| Testing and debugging | 10 | | |
-| Quality and accessibility | 5 | | |
-| Git and GitHub | 15 | | |
-| Reflection and completeness | 5 | | |
+| Behaviour plan and data | 10 | 10 |
+| Show feature | 20 | 20 |
+| Find feature | 15 | 15 |
+| Add feature | 20 | 20 |
+| Testing and debugging | 10 | 10 |
+| Quality and accessibility | 5 | 5 |
+| Git and GitHub workflow | 15 | 13 |
+| Reflection and completeness | 5 | 5 |
+| **Total** | **100** | **98** |
 
 ## Bonus (optional)
 
