@@ -973,37 +973,61 @@ document.documentElement.scrollWidth <= window.innerWidth
 
 ### 7.1 Checks
 
-- [ ] `#list-status`, `#latest-status`, `#result-count`, `#no-results` and `#tally` have `aria-live="polite"`, and `#form-message` has `role="alert"`
-- [ ] Both pages have a `<noscript>` message, and I saw it with JavaScript turned off
-- [ ] `.hidden`, `.message` and `.done` work, and use colours from `:root`
-- [ ] No red messages in the Console during normal use
-- [ ] No `localStorage`, no cookies, and no data from any address except my own `data.json`
-- [ ] No sideways page scroll at 375px
+- [✓] `#list-status`, `#latest-status`, `#result-count`, `#no-results` and `#tally` have `aria-live="polite"`, and `#form-message` has `role="alert"`
+- [✓] Both pages have a `<noscript>` message, and I saw it with JavaScript turned off
+- [✓] `.hidden`, `.message` and `.done` work, and use colours from `:root`
+- [✓] No red messages in the Console during normal use
+- [✓] No `localStorage`, no cookies, and no data from any address except my own `data.json`
+- [✓] No sideways page scroll at 375px
 
 ### 7.2 Contrast re-check
 
 | Text colour | On | What it is | Ratio | Passes? |
 |---|---|---|---|---|
-| | | Error message on the page | | |
-| | | Error message on a card | | |
-| | | Text of a marked (done) card | | |
+| #b91c1c | #f8fafc | Error message on the page    | 6.18:1 | Pass |
+| #b91c1c | #ffffff | Error message on a card      | 6.47:1 | Pass |
+| #1e293b | #f0fdfa | Text of a marked (done) card | 14.03:1| Pass |
 | | | | | |
 
 ### 7.3 Code scan
 
 ```text
-(the grep commands from step 7.3 of the guide: each one should print nothing)
+grep -nE 'innerHTML|alert\(|localStorage|sessionStorage|document.cookie|\bvar\b' site/*.js
+(No output)
+
+grep -nE 'onclick=|style=' site/*.html
+(No output)
+
+grep -n '!important' site/styles.css
+(No output)
+
+grep -n 'fetch(' site/*.js
+site/app.js:116:    const response = await fetch("data.json");
+site/home.js:61:    const response = await fetch("data.json");
 ```
 
 ### 7.4 Validators and screenshots
 
-- **Home page (HTML):** screenshot `screenshots/m2/home-validation.png`
-- **Core page (HTML):** screenshot `screenshots/m2/core-validation.png`
-- **What the W3C CSS Validator said (and whether any warning matters):** YOUR ANSWER HERE
+- **Home page (HTML):** 
+Passed with no errors or warnings.
+![Home HTML validation](screenshots/m2/home-validation.png)
+
+- **Core page (HTML):** 
+Passed with no errors or warnings.
+![Core HTML validation](screenshots/m2/core-validation.png)
+
+- **What the W3C CSS Validator said (and whether any warning matters):** The stylesheet passed CSS validation with zero errors and four warnings. Three warnings were related to CSS variables, which the validator cannot statically check. The fourth warning was about the button hover background and border using the same colour intentionally. No changes were required.
+![CSS validation results](screenshots/m2/css-validation.png)
 
 > Embed your screenshots: `screenshots/m2/home-1280.png`, `screenshots/m2/core-375.png`, `screenshots/m2/core-1280.png`, and `screenshots/m2/core-error-375.png` (a form error on show).
 
-YOUR ANSWER HERE
+![Home page at 1280px](screenshots/m2/home-1280.png)
+
+![Browse Updates at 375px](screenshots/m2/core-375.png)
+
+![Browse Updates at 1280px](screenshots/m2/core-1280.png)
+
+![Form validation error at 375px](screenshots/m2/core-error-375.png)
 
 ---
 
