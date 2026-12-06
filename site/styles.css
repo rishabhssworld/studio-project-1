@@ -38,6 +38,9 @@
   --control-height: 2.75rem;
   --underline-offset: 0.2em;
   --underline-hover: 0.15em;
+
+  --color-error: #b91c1c;
+  --color-done-bg: #f0fdfa;
 }
 
 /* 2. BASE */
@@ -389,4 +392,26 @@ form .btn {
 
 .hidden {
   display: none;
+}
+
+.message {
+  color: var(--color-error);
+  font-weight: 600;
+}
+
+.message:empty {
+  display: none;
+}
+
+.card.done {
+  background: var(--color-done-bg);
+  border-color: var(--color-accent);
+}
+
+.card .btn {
+  margin-top: var(--space-1);
+}
+
+#add-heading {
+  margin-top: var(--space-6);
 }
