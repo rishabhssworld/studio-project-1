@@ -5,9 +5,8 @@
    ========================================================== */
 
 /* 1. ELEMENTS */
-const latestList = document.querySelector("#latest-list");
-const latestStatus = document.querySelector("#latest-status");
-
+const latestList = document.querySelector("#latest-list"); // the <ul> for the Latest recorded selection updates
+const latestStatus = document.querySelector("#latest-status"); // the <p> for status messages (loading, errors, etc.)
 
 /* 2. BUILD ONE CARD */
 function buildCard(item) {
@@ -33,7 +32,7 @@ function buildCard(item) {
   } else {
     invitations.textContent = "Invitations issued: " + item.invitations;
   }
-    const score = document.createElement("p");
+  const score = document.createElement("p");
   score.textContent = "Cutoff score: " + (item.cutoffScore ?? "Not published");
 
   const source = document.createElement("a");
@@ -51,7 +50,6 @@ function buildCard(item) {
 
   return li;
 }
-
 
 /* 3. LOAD AND SHOW THE FIRST THREE (use slice) */
 async function loadLatestItems() {
@@ -87,7 +85,6 @@ async function loadLatestItems() {
       "Unable to load selection updates. Please try again later.";
   }
 }
-
 
 /* 4. START */
 loadLatestItems();

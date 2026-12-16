@@ -84,8 +84,9 @@ function buildCard(item) {
     ? "Mark as not reviewed"
     : "Mark as reviewed";
 
-  card.classList.toggle("done", item.reviewed);
+  card.classList.toggle("done", item.reviewed); //done is the class that will be applied to the card when the item is marked as reviewed
 
+  //Whenever the user clicks the button, It reverse the review status and update the website to reflect the new state
   reviewButton.addEventListener("click", () => {
     item.reviewed = !item.reviewed;
     filterItems();
@@ -101,7 +102,7 @@ function buildCard(item) {
 
 /* 4. SHOW THE LIST (empty the list, then add one card per item) */
 function renderItems(list) {
-  itemList.textContent = "";
+  itemList.textContent = ""; //removes previous diplayed cards to remove the duplication of cards when filtering
 
   for (const item of list) {
     itemList.appendChild(buildCard(item));
@@ -126,8 +127,9 @@ async function loadItems() {
     populateStreams();
     filterItems();
 
-    const params = new URLSearchParams(window.location.search);
-    const program = params.get("program");
+    const params = new URLSearchParams(window.location.search); //URLSearchParams() allows JavaScript to read the parameters
+    //window.location.search to get the query string from the current URL and URLSearchParams to read its parameters
+    const program = params.get("program"); // get() method returns the first value associated with the given search parameter.
 
     if (["Express Entry", "OINP", "RCIP"].includes(program)) {
       programSelect.value = program;
@@ -146,21 +148,28 @@ async function loadItems() {
 }
 
 /* 6. FIND (filterItems: trim, lowercase, includes, count, no-match message) */
+
+//The purpose of this function is to dynamically update the stream dropdown based on the selected immigration program
 function populateStreams() {
   streamSelect.textContent = "";
 
   const allOption = document.createElement("option");
-  allOption.value = "";
+  allOption.value = ""; //<option value="">All streams and categories</option>
   allOption.textContent = "All streams and categories";
   streamSelect.appendChild(allOption);
 
   const selectedProgram = programSelect.value;
 
+  //The filter() method goes through every record in the items array and keeps records that satisfy at least one of these conditions:
+  //- selectedProgram === "" — no specific program is selected.
+  //- item.program === selectedProgram — the record belongs to the selected program.
+  //- || — means OR.
   const streamItems = items.filter(
     (item) => selectedProgram === "" || item.program === selectedProgram,
   );
 
   const streams = [...new Set(streamItems.map((item) => item.stream))];
+  //... are called the spread operator. Here, they convert the Set's values into an array
 
   for (const stream of streams) {
     const option = document.createElement("option");
@@ -171,7 +180,7 @@ function populateStreams() {
 }
 
 function filterItems() {
-  const search = itemSearch.value.trim().toLowerCase();
+  const search = itemSearch.value.trim().toLowerCase(); //itemSearch refers to the search box in html
   const selectedProgram = programSelect.value;
   const selectedStream = streamSelect.value;
 
@@ -199,6 +208,7 @@ function filterItems() {
     " selection updates.";
 
   noResults.classList.toggle(
+    //noResults is the <p> element that displays the message "No selection updates match your search."
     "hidden",
     filteredItems.length > 0 || items.length === 0,
   );
@@ -216,14 +226,14 @@ programSelect.addEventListener("change", () => {
 streamSelect.addEventListener("change", filterItems);
 
 filterForm.addEventListener("submit", (event) => {
-  event.preventDefault();
+  event.preventDefault(); //prevent the page from refreshing
   filterItems();
 });
 
 /* 7. ADD (submit event, preventDefault, validate in order, push to items) */
 function showError(field, message) {
   formMessage.textContent = message;
-  field.focus();
+  field.focus(); //focus() method sets focus on the specified element, if it can be focused.
 }
 
 addForm.addEventListener("submit", (event) => {
