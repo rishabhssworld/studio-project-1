@@ -925,7 +925,7 @@ Keep-Alive: timeout=5
 
 ### 4.7 Persistence
 
-- **What I added, what I did to the server, and what the list showed afterwards. How is this different from 3.10:** YOUR ANSWER HERE
+- **What I added, what I did to the server, and what the list showed afterwards. How is this different from 3.10:** I added a selection update called "Persistence Test" using a POST request. The server returned 201 Created with ID 14. After restarting the server, the GET request still returned the newly added record. Unlike Part 3.10, the data is now stored permanently in PostgreSQL instead of a temporary JavaScript array.
 
 ### 4.8 Port and Pull Request
 
