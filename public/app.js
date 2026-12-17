@@ -236,7 +236,7 @@ function showError(field, message) {
   field.focus(); //focus() method sets focus on the specified element, if it can be focused.
 }
 
-addForm.addEventListener("submit", (event) => {
+addForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   formMessage.textContent = "";
@@ -297,28 +297,47 @@ addForm.addEventListener("submit", (event) => {
   }
 
   const newItem = {
-    id: Math.max(0, ...items.map((item) => item.id)) + 1,
     program: program,
     stream: stream,
     date: date,
     invitations: invitations,
-    cutoffScore: cutoffScore,
+    cutoffscore: cutoffScore,
     source: source,
-    reviewed: false,
   };
 
-  items.push(newItem);
-  items.sort((a, b) => b.date.localeCompare(a.date));
+  try {
+    const response = await fetch("/updates", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(newItem),
+    });
 
-  const previousStream = streamSelect.value;
+    const data = await response.json();
 
-  populateStreams();
-  streamSelect.value = previousStream;
-  filterItems();
+    if (response.status !== 201) {
+      formMessage.textContent = data.error;
+      return;
+    }
 
-  addForm.reset();
-  formMessage.textContent = "";
-  addProgram.focus();
+    items.push(data);
+    items.sort((a, b) => b.date.localeCompare(a.date));
+
+    const previousStream = streamSelect.value;
+
+    populateStreams();
+    streamSelect.value = previousStream;
+    filterItems();
+
+    addForm.reset();
+    formMessage.textContent = "";
+    addProgram.focus();
+  } catch (error) {
+    console.error(error);
+    formMessage.textContent =
+      "Unable to add selection update. Please try again later.";
+  }
 });
 
 /* 8. MARK AND TALLY (toggle the true/false field, rewrite the tally line) */

@@ -991,26 +991,165 @@ content-type: application/json; charset=utf-8
 ### 5.1 Load from the server
 
 ```js
-YOUR ANSWER HERE
+async function loadItems() {
+  listStatus.textContent = "Loading selection updates...";
+
+  try {
+    const response = await fetch("/updates");
+
+    if (!response.ok) {
+      throw new Error("HTTP error: " + response.status);
+    }
+
+    items = await response.json();
+
+    items.sort((a, b) => b.date.localeCompare(a.date));
+
+    populateStreams();
+    filterItems();
+
+    const params = new URLSearchParams(window.location.search); //URLSearchParams() allows JavaScript to read the parameters
+    //window.location.search to get the query string from the current URL and URLSearchParams to read its parameters
+    const program = params.get("program"); // get() method returns the first value associated with the given search parameter.
+
+    if (["Express Entry", "OINP", "RCIP"].includes(program)) {
+      programSelect.value = program;
+    }
+
+    if (items.length === 0) {
+      listStatus.textContent = "No selection updates available.";
+    } else {
+      listStatus.textContent = "";
+    }
+  } catch (error) {
+    console.error(error);
+    listStatus.textContent =
+      "Unable to load selection updates. Please try again later.";
+  }
+}
 ```
 
-- **The request the Network panel now shows (method, path, status, type):** YOUR ANSWER HERE
-- **Why the path is `/items`-style and not a full address with localhost:** YOUR ANSWER HERE
+- **The request the Network panel now shows (method, path, status, type):** GET /updates, 200 OK, application/json (fetch).
+
+- **Why the path is `/items`-style and not a full address with localhost:** A relative URL works on both the local development server and the deployed Render website without changing the code
 - **Proof that no script still asks for the old data file:**
 
 ```text
 (grep -n "data.json" public/*.js   should print nothing)
+it didn't print anything
 ```
 
 ### 5.2 Add through the server
 
 ```js
-YOUR ANSWER HERE
+addForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  formMessage.textContent = "";
+
+  const program = addProgram.value;
+  const stream = addStream.value.trim();
+  const date = addDate.value;
+  const invitationsText = addInvitations.value.trim();
+  const invitations = Number(invitationsText);
+  const scoreText = addScore.value.trim();
+  const cutoffScore = scoreText === "" ? null : Number(scoreText);
+  const source = addSource.value.trim();
+
+  if (program === "") {
+    showError(addProgram, "Please select a program.");
+    return;
+  }
+
+  if (stream === "") {
+    showError(addStream, "Please enter a stream name.");
+    return;
+  }
+
+  if (date === "" || !addDate.validity.valid) {
+    showError(addDate, "Please enter a valid selection date.");
+    return;
+  }
+
+  if (
+    invitationsText === "" ||
+    !Number.isInteger(invitations) ||
+    invitations <= 0
+  ) {
+    showError(addInvitations, "Please enter a valid number of invitations.");
+    return;
+  }
+
+  if (
+    addScore.validity.badInput ||
+    (cutoffScore !== null &&
+      (!Number.isInteger(cutoffScore) || cutoffScore < 0))
+  ) {
+    showError(addScore, "Please enter a valid cutoff score.");
+    return;
+  }
+
+  if (source !== "") {
+    try {
+      const url = new URL(source);
+
+      if (url.protocol !== "https:") {
+        throw new Error("Invalid protocol");
+      }
+    } catch {
+      showError(addSource, "Please enter a valid HTTPS URL.");
+      return;
+    }
+  }
+
+  const newItem = {
+    program: program,
+    stream: stream,
+    date: date,
+    invitations: invitations,
+    cutoffscore: cutoffScore,
+    source: source,
+  };
+
+  try {
+    const response = await fetch("/updates", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(newItem),
+    });
+
+    const data = await response.json();
+
+    if (response.status !== 201) {
+      formMessage.textContent = data.error;
+      return;
+    }
+
+    items.push(data);
+    items.sort((a, b) => b.date.localeCompare(a.date));
+
+    const previousStream = streamSelect.value;
+
+    populateStreams();
+    streamSelect.value = previousStream;
+    filterItems();
+
+    addForm.reset();
+    formMessage.textContent = "";
+    addProgram.focus();
+  } catch (error) {
+    console.error(error);
+    formMessage.textContent =
+      "Unable to add selection update. Please try again later.";
+  }
+});
 ```
 
-- **Why the page checks the form AND the server checks it again:** YOUR ANSWER HERE
-- **Where the new item's id comes from now:** YOUR ANSWER HERE
-- **What the form shows when the server refuses (I tested it with the browser checks off, or with curl):** YOUR ANSWER HERE
+- **Why the page checks the form AND the server checks it again:** Browser validation provides immediate feedback to the user. Server-side validation prevents invalid data from entering the database even if someone bypasses the browser checks.
+- **Where the new item's id comes from now:** PostgreSQL automatically generates the ID using the SERIAL primary key. The server returns the newly created record to the browser.
+- **What the form shows when the server refuses (I tested it with the browser checks off, or with curl):** I entered 2147483648 as the number of invitations. The server rejected the value with a 400 Bad Request response, and the form displayed "Please enter a valid number of invitations." No invalid record was added to the database.
 
 ### 5.3 Remove
 
