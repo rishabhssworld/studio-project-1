@@ -450,18 +450,59 @@ app.use(express.json());
 ### 3.3 Data in memory
 
 ```text
-(the Node line that shows the id problem of  tasks.length + 1  after a delete, and its output)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % node -e "let t = [{ id: 1 }, { id: 2 }]; t = t.filter(x => x.id !== 1); t.push({ id: t.length + 1 }); console.log(JSON.stringify(t))"
+[{"id":2},{"id":2}]
 ```
 
-- **Why I use a `nextId` counter and not `length + 1`:** YOUR ANSWER HERE
+- **Why I use a `nextId` counter and not `length + 1`:** Using the array length to generate an ID can create duplicate IDs after a record is deleted. The nextId counter keeps increasing whenever a record is added, so each new record receives a unique ID.
 
 ### 3.4 to 3.6 My three routes
 
 ```js
-YOUR ANSWER HERE
+app.get("/updates", (req, res) => {
+  res.json(items);
+});
+
+app.post("/updates", (req, res) => {
+  const problem = validateItem(req.body);
+
+  if (problem !== "") {
+    return res.status(400).json({ error: problem });
+  }
+
+  const newItem = {
+    id: nextId,
+    program: req.body.program,
+    stream: req.body.stream.trim(),
+    date: req.body.date,
+    invitations: req.body.invitations,
+    cutoffscore: req.body.cutoffscore ?? null,
+    source: req.body.source?.trim() ?? "",
+    reviewed: false
+  };
+
+  nextId++;
+  items.push(newItem);
+
+  res.status(201).json(newItem);
+});
+
+app.delete("/updates/:id", (req, res) => {
+  const id = Number(req.params.id);
+
+  if (!Number.isInteger(id) || id <= 0) {
+    return res.status(400).json({
+      error: "The id must be a positive whole number."
+    });
+  }
+
+  items = items.filter((item) => item.id !== id);
+
+  res.status(204).send();
+});
 ```
 
-- **What happened when I took `Number()` away in the delete route, and what the client saw:** YOUR ANSWER HERE
+- **What happened when I took `Number()` away in the delete route, and what the client saw:** The ID remained a string because URL parameters are received as strings. Number.isInteger() returned false, and the server responded with 400 Bad Request and the message "The id must be a positive whole number." The record was not deleted.
 
 ### 3.7 Tests with curl (or Postman)
 
@@ -469,18 +510,152 @@ YOUR ANSWER HERE
 
 ```text
 (G1: the list)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % curl -i http://localhost:3000/updates
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 2608
+ETag: W/"a30-BhszU4Dl4jB5WRQ0N1yL8Kcalds"
+Date: Thu, 17 Dec 2026 01:38:28 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+[{"id":1,"program":"OINP","stream":"Foreign Worker Stream - Eastern Ontario","date":"2025-12-11","invitations":89,"cutoffscore":54,"source":"https://www.ontario.ca/page/invitations-apply-oinp","reviewed":false},{"id":2,"program":"OINP","stream":"Foreign Worker Stream - Northern Ontario","date":"2025-12-11","invitations":29,"cutoffscore":51,"source":"https://www.ontario.ca/page/invitations-apply-oinp","reviewed":false},{"id":3,"program":"OINP","stream":"International Student Stream - Eastern Ontario","date":"2025-12-11","invitations":93,"cutoffscore":77,"source":"https://www.ontario.ca/page/invitations-apply-oinp","reviewed":false},{"id":4,"program":"OINP","stream":"Foreign Worker Stream - Regional Economic Development through Immigration (REDI)","date":"2025-12-10","invitations":29,"cutoffscore":45,"source":"https://www.ontario.ca/page/invitations-apply-oinp","reviewed":false},{"id":5,"program":"OINP","stream":"Foreign Worker Stream - Healthcare & Early Childhood Education","date":"2025-12-10","invitations":398,"cutoffscore":49,"source":"https://www.ontario.ca/page/invitations-apply-oinp","reviewed":false},{"id":6,"program":"Express Entry","stream":"French Language Proficiency","date":"2025-10-06","invitations":4500,"cutoffscore":432,"source":"https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds/invitations.html?q=371","reviewed":false},{"id":7,"program":"Express Entry","stream":"French Language Proficiency","date":"2025-03-21","invitations":7500,"cutoffscore":379,"source":"https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds/invitations.html?q=341","reviewed":false},{"id":8,"program":"Express Entry","stream":"Healthcare and Social Services Occupations","date":"2025-05-02","invitations":500,"cutoffscore":510,"source":"https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds/invitations.html?q=345","reviewed":false},{"id":9,"program":"RCIP","stream":"Sudbury - Intake 1","date":"2025-06-27","invitations":66,"cutoffscore":84,"source":"https://investsudbury.ca/why-sudbury/newcomers/rcip-and-fcip-candidates/","reviewed":false},{"id":10,"program":"RCIP","stream":"Sudbury - Intake 2","date":"2025-07-18","invitations":77,"cutoffscore":83,"source":"https://investsudbury.ca/why-sudbury/newcomers/rcip-and-fcip-candidates/","reviewed":false}]% 
 ```
 ```text
 (P1: a good POST)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % curl -i -X POST http://localhost:3000/updates \
+> -H "Content-Type: application/json" \
+> -d '{"program":"RCIP","stream":"Sudbury - Test Intake","date":"2025-09-15","invitations":50,"cutoffscore":80,"source":"https://investsudbury.ca"}'
+HTTP/1.1 201 Created
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 166
+ETag: W/"a6-PZiWz0s+t2RhoA3AFOJleWSCIm8"
+Date: Thu, 17 Dec 2026 01:39:01 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"id":11,"program":"RCIP","stream":"Sudbury - Test Intake","date":"2025-09-15","invitations":50,"cutoffscore":80,"source":"https://investsudbury.ca","reviewed":false}%    
 ```
 ```text
 (P2 to P6: every refused POST, one after the other)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % curl -i -X POST http://localhost:3000/updates -H "Content-Type: application/json" -d '{"program":""}'
+HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 36
+ETag: W/"24-TK7u7iC4dpmiqSnn16gOz0vsMwo"
+Date: Thu, 17 Dec 2026 01:39:34 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"error":"Please select a program."}%                                        
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % curl -i -X POST http://localhost:3000/updates -H "Content-Type: application/json" -d '{"program":"RCIP","stream":""}'
+HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 39
+ETag: W/"27-5EuQhCwxFm/P3pS2m1WlVqKbiEI"
+Date: Thu, 17 Dec 2026 01:39:39 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"error":"Please enter a stream name."}%                                     
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % curl -i -X POST http://localhost:3000/updates -H "Content-Type: application/json" -d '{"program":"RCIP","stream":"Sudbury","date":"invalid"}'
+HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 48
+ETag: W/"30-CrpdWL+jpU6KGu6bw6h703fMEnc"
+Date: Thu, 17 Dec 2026 01:39:44 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"error":"Please enter a valid selection date."}%                            
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % curl -i -X POST http://localhost:3000/updates -H "Content-Type: application/json" -d '{"program":"RCIP","stream":"Sudbury","date":"2025-09-15","invitations":-5}'
+HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 55
+ETag: W/"37-hPynLGgDpydikiH37AW8PtmmXRM"
+Date: Thu, 17 Dec 2026 01:39:49 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"error":"Please enter a valid number of invitations."}%                     
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % curl -i -X POST http://localhost:3000/updates -H "Content-Type: application/json" -d '{"program":"RCIP","stream":"Sudbury","date":"2025-09-15","invitations":50,"cutoffscore":-10}'
+HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 46
+ETag: W/"2e-GNq0Zu2w+bpmnfCVIj8pVJw3OpM"
+Date: Thu, 17 Dec 2026 01:39:55 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"error":"Please enter a valid cutoff score."}%                              
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % curl -i -X POST http://localhost:3000/updates -H "Content-Type: application/json" -d '{"program":"RCIP","stream":"Sudbury","date":"2025-09-15","invitations":50,"cutoffscore":80,"source":"http://example.com"}'
+HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 43
+ETag: W/"2b-uzWAfcF9oUFYs6diWVTXy2DoiaI"
+Date: Thu, 17 Dec 2026 01:39:59 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
 ```
 ```text
 (D1: a DELETE, then the list again)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % curl -i -X DELETE http://localhost:3000/updates/11
+HTTP/1.1 204 No Content
+X-Powered-By: Express
+Date: Thu, 17 Dec 2026 01:40:25 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
 ```
 ```text
 (D2 and D3, and X1: the wrong path)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % curl -i -X DELETE http://localhost:3000/updates/999
+HTTP/1.1 204 No Content
+X-Powered-By: Express
+Date: Thu, 17 Dec 2026 01:40:35 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % curl -i -X DELETE http://localhost:3000/updates/abc
+HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 51
+ETag: W/"33-RSQTEmAxqAyHuFZA01Oqnl29Ybg"
+Date: Thu, 17 Dec 2026 01:40:40 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"error":"The id must be a positive whole number."}%    
+
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % curl -i http://localhost:3000/unknown
+HTTP/1.1 404 Not Found
+X-Powered-By: Express
+Content-Security-Policy: default-src 'none'
+X-Content-Type-Options: nosniff
+Content-Type: text/html; charset=utf-8
+Content-Length: 146
+Date: Thu, 17 Dec 2026 01:40:45 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Error</title>
+</head>
+<body>
+<pre>Cannot GET /unknown</pre>
+</body>
+</html>
 ```
 
 ### 3.8 Query strings
