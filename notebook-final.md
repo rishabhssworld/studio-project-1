@@ -662,14 +662,22 @@ Keep-Alive: timeout=5
 
 ```text
 (a request with ?x=1&y=two, and what the terminal printed from req.query)
+$ curl "http://localhost:3000/updates?x=1&y=two"
+
+Server terminal:
+GET /updates
+[Object: null prototype] { x: '1', y: 'two' }
 ```
 
-- **Where in the request does each of these live: `req.params`, `req.query`, `req.body`:** YOUR ANSWER HERE
+- **Where in the request does each of these live: `req.params`, `req.query`, `req.body`:** 
+	- req.params: Values inside the URL path, such as the ID in /updates/11.
+    - req.query: Values after the question mark in the URL, such as ?x=1&y=two.
+    - req.body: Data sent inside the HTTP request body, such as the JSON object in a POST request.
 
 ### 3.9 Express serves my Milestone 2 site
 
-- **The address of my page now (no Live Server):** YOUR ANSWER HERE
-- **What the Network panel showed for the data request, and what is the same and different from Milestone 2:** YOUR ANSWER HERE
+- **The address of my page now (no Live Server):** http://localhost:3000
+- **What the Network panel showed for the data request, and what is the same and different from Milestone 2:** The Network panel showed a GET request for data.json with status 200 OK. The website still fetches the same JSON data as Milestone 2, but Express now serves the website and its files instead of Live Server
 
 ### 3.10 Restart test
 

@@ -22,7 +22,7 @@ app.use(express.static("public"));
 app.use(express.json());
 
 /* 4. DATA (Part 3 only: a temporary array. Part 4 replaces it) */
-let items = require("./site/data.json").map((item) => {
+let items = require("./public/data.json").map((item) => {
   return {
     id: item.id,
     program: item.program,
@@ -38,9 +38,6 @@ let items = require("./site/data.json").map((item) => {
 let nextId = Math.max(0, ...items.map((item) => item.id)) + 1;
 
 /* 5. ROUTES */
-app.get("/", (req, res) => {
-  res.send("Server is running.");
-});
 
 app.get("/updates", (req, res) => {
   res.json(items);
