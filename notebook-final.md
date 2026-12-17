@@ -694,21 +694,46 @@ GET /updates
 
 ### 4.1 My development database
 
-- **Connection string, with the password and host hidden (keep the shape):** `postgres://USER:***@HOST:PORT/NAME`
+- **Connection string, with the password and host hidden (keep the shape):** `postgres://USER@HOST:5432/pr_pathway_hub` (local development connection without a password)
 - **Proof that .env is ignored:**
 
 ```text
 (git check-ignore -v .env)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % git check-ignore -v .env
+.gitignore:12:.env      .env
 ```
 
 ### 4.2 schema.sql
 
 ```sql
-YOUR ANSWER HERE
+CREATE TABLE updates (
+    id SERIAL PRIMARY KEY,
+    program TEXT NOT NULL,
+    stream TEXT NOT NULL,
+    date DATE NOT NULL,
+    invitations INTEGER NOT NULL,
+    cutoffscore INTEGER DEFAULT NULL,
+    source TEXT NOT NULL DEFAULT '',
+    reviewed BOOLEAN NOT NULL DEFAULT false
+);
 ```
 
 ```text
-(the output that shows the table's columns: \d tablename in psql, or the same information from your tool)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % "$(brew --prefix postgresql@17)/bin/psql" -P pager=off -d pr_pathway_hub -c "\d updates"
+                               Table "public.updates"
+   Column    |  Type   | Collation | Nullable |               Default               
+-------------+---------+-----------+----------+-------------------------------------
+ id          | integer |           | not null | nextval('updates_id_seq'::regclass)
+ program     | text    |           | not null | 
+ stream      | text    |           | not null | 
+ date        | date    |           | not null | 
+ invitations | integer |           | not null | 
+ cutoffscore | integer |           |          | 
+ source      | text    |           | not null | ''::text
+ reviewed    | boolean |           | not null | false
+Indexes:
+    "updates_pkey" PRIMARY KEY, btree (id)
+
 ```
 
 ### 4.3 seed.sql
