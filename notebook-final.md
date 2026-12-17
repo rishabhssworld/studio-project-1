@@ -681,7 +681,7 @@ GET /updates
 
 ### 3.10 Restart test
 
-- **What I added, what happened after the server restarted, and why:** YOUR ANSWER HERE
+- **What I added, what happened after the server restarted, and why:** I added a selection update called "Restart Test" using a POST request. I confirmed that it appeared in the GET response. After stopping and restarting the Node.js server, the record was no longer available because the data was stored in a temporary JavaScript array rather than a persistent database.
 
 ```text
 (git log v0.2.0..HEAD --oneline | wc -l   after the merge of feature/server-api: expect about 12)
@@ -1157,7 +1157,7 @@ YOUR ANSWER HERE
 | 5 | |
 | 6 | |
 | 7 | |
-| 8 | |
+| 8 | I built an Express server with GET, POST and DELETE routes, middleware and HTTP status codes, and tested it using curl. |
 | 9 | |
 | 10 | |
 | 11 | |
