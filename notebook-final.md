@@ -205,60 +205,218 @@ CREATE TABLE programs (
 ### 2.1 Node is not the browser
 
 ```text
-(in the Node REPL, started with the command  node :   document   and   typeof document   and   typeof window   and   typeof process   and   process.argv.length)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % node
+Welcome to Node.js v26.14.0.
+Type ".help" for more information.
+> document
+Uncaught ReferenceError: document is not defined
+> typeof document
+'undefined'
+> typeof window
+'undefined'
+> typeof process
+'object'
+> process.argv.length
+1
 ```
 ```text
-(the output of  node hello.js  where hello.js holds one console.log line)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % echo 'console.log("Hello from PR Pathway Hub");' > hello.js
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % node hello.js
+Hello from PR Pathway Hub
 ```
 ```text
-(the command that reads your Milestone 2 data file with fs, and the number it printed)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % node -e 'const fs = require("fs"); const items = JSON.parse(fs.readFileSync("site/data.json", "utf8")); console.log(items.length);'
+10
 ```
 
-- **Where did the console.log text appear, and why is that different from Outcome 5:** YOUR ANSWER HERE
-- **Why can a Node script read my files, but a script in a web page cannot:** YOUR ANSWER HERE
+- **Where did the console.log text appear, and why is that different from Outcome 5:** The text appeared in the terminal because JavaScript was running in Node.js instead of the browser. In Outcome 5, console.log displayed messages in the browser's Developer Tools console.
+- **Why can a Node script read my files, but a script in a web page cannot:** Node.js can access local files using the built-in fs module. Browser JavaScript has restricted access to local files for security reasons.
 
 ### 2.2 `.gitignore` first
 
 ```text
-(cat .gitignore)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % printf 'node_modules/\n.env\n.DS_Store\n' > .gitignore
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % cat .gitignore
+node_modules/
+.env
+.DS_Store
 ```
 ```text
-(git status --short   after npm install: node_modules must not appear)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % git status --short
+ M .gitignore
+ M notebook-final.md
+?? hello.js
+?? package-lock.json
+?? package.json
 ```
 
-- **Why does `node_modules/` not belong in Git, and how does a teammate get the packages back:** YOUR ANSWER HERE
-- **Why does `.env` go in the same file:** YOUR ANSWER HERE
+- **Why does `node_modules/` not belong in Git, and how does a teammate get the packages back:** The node_modules folder contains installed packages and can be very large. A teammate can restore the packages by running npm install.
+
+- **Why does `.env` go in the same file:** The .env file can contain sensitive information, such as database passwords and connection strings. Adding it to .gitignore prevents these secrets from being accidentally committed to GitHub.
 
 ### 2.3 package.json and npm
 
 ```text
-(cat package.json)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % cat package.json
+{
+  "name": "studio-project-1",
+  "version": "1.0.0",
+  "description": "**Tagline:** Find and explore Canadian immigration selection updates.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node index.js",
+    "dev": "nodemon index.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rishabhssworld/studio-project-1.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/rishabhssworld/studio-project-1/issues"
+  },
+  "homepage": "https://github.com/rishabhssworld/studio-project-1#readme",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
 ```
 ```text
-(ls node_modules | wc -l   and   ls package-lock.json)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % ls node_modules | wc -l
+     108
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % ls package-lock.json
+package-lock.json
 ```
 
-- **What `package-lock.json` is for:** YOUR ANSWER HERE
-- **What `npm start` runs, and why it is better than everyone typing the file name:** YOUR ANSWER HERE
+- **What `package-lock.json` is for:** It records the exact installed versions of packages and their dependencies so other developers can reproduce the same installation.
+- **What `npm start` runs, and why it is better than everyone typing the file name:** It runs node index.js. It provides a standard command for starting the application without needing to remember the name of the server file.
 
 ### 2.4 My first module
 
 ```js
-YOUR ANSWER HERE
+function validateItem(body) {
+  if (
+    !body ||
+    !["Express Entry", "OINP", "RCIP"].includes(body.program)
+  ) {
+    return "Please select a program.";
+  }
+
+  if (typeof body.stream !== "string" || body.stream.trim() === "") {
+    return "Please enter a stream name.";
+  }
+
+  if (
+    typeof body.date !== "string" ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(body.date) ||
+    Number.isNaN(Date.parse(body.date)) ||
+    new Date(body.date).toISOString().slice(0, 10) !== body.date ||
+    body.date.startsWith("0000-")
+  ) {
+    return "Please enter a valid selection date.";
+  }
+
+  if (
+    !Number.isInteger(body.invitations) ||
+    body.invitations <= 0 ||
+    body.invitations > 2147483647
+  ) {
+    return "Please enter a valid number of invitations.";
+  }
+
+  if (
+    body.cutoffscore !== null &&
+    body.cutoffscore !== undefined &&
+    (!Number.isInteger(body.cutoffscore) ||
+      body.cutoffscore < 0 ||
+      body.cutoffscore > 2147483647)
+  ) {
+    return "Please enter a valid cutoff score.";
+  }
+
+  if (body.source !== "" && body.source !== undefined) {
+    try {
+      const url = new URL(body.source);
+
+      if (typeof body.source !== "string" || url.protocol !== "https:") {
+        return "Please enter a valid HTTPS URL.";
+      }
+    } catch {
+      return "Please enter a valid HTTPS URL.";
+    }
+  }
+
+  return "";
+}
+
+module.exports = validateItem;
 ```
 
 ```text
 (four calls of validateItem from the terminal, one for each rule and one good one: the exact output of each)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % node
+Welcome to Node.js v26.14.0.
+Type ".help" for more information.
+> const validateItem = require("./validateItem");
+undefined
+> const item = {
+|   program: "RCIP",
+|   stream: "Sudbury - Intake 3",
+|   date: "2025-09-15",
+|   invitations: 50,
+|   cutoffscore: 80,
+|   source: "https://investsudbury.ca"
+| };
+undefined
+> validateItem({ ...item, program: "" })
+'Please select a program.'
+> validateItem({ ...item, stream: "" })
+'Please enter a stream name.'
+> validateItem({ ...item, date: "invalid" })
+'Please enter a valid selection date.'
+> validateItem({ ...item, invitations: -5 })
+'Please enter a valid number of invitations.'
+> validateItem({ ...item, cutoffscore: -10 })
+'Please enter a valid cutoff score.'
+> validateItem({ ...item, source: "http://example.com" })
+'Please enter a valid HTTPS URL.'
+> validateItem(item)
+''
 ```
 ```text
-(what Node says when you write  require("validateItem")  without ./ )
+> require("validateItem")
+Uncaught Error: Cannot find module 'validateItem'
+Require stack:
+- <repl>
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
+    at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
+    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
+    at Module._load (node:internal/modules/cjs/loader:1370:5)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.require (node:internal/modules/cjs/loader:1713:12)
+    at require (node:internal/modules/helpers:332:16) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [ '<repl>' ]
+}
 ```
 
-- **What the `./` tells Node:** YOUR ANSWER HERE
-- **Why my validator returns a message and not true or false:** YOUR ANSWER HERE
+- **What the `./` tells Node:** It tells Node to look for the module in the current directory instead of searching for an installed package.
+
+- **Why my validator returns a message and not true or false:** Returning a message tells the user exactly which validation rule failed. An empty string means that all validation rules passed.
 
 ```text
-(git log v0.2.0..HEAD --oneline | wc -l   after Part 2)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % git log v0.2.0..HEAD --oneline | wc -l
+       6
 ```
 
 ---
