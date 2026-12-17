@@ -205,60 +205,218 @@ CREATE TABLE programs (
 ### 2.1 Node is not the browser
 
 ```text
-(in the Node REPL, started with the command  node :   document   and   typeof document   and   typeof window   and   typeof process   and   process.argv.length)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % node
+Welcome to Node.js v26.14.0.
+Type ".help" for more information.
+> document
+Uncaught ReferenceError: document is not defined
+> typeof document
+'undefined'
+> typeof window
+'undefined'
+> typeof process
+'object'
+> process.argv.length
+1
 ```
 ```text
-(the output of  node hello.js  where hello.js holds one console.log line)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % echo 'console.log("Hello from PR Pathway Hub");' > hello.js
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % node hello.js
+Hello from PR Pathway Hub
 ```
 ```text
-(the command that reads your Milestone 2 data file with fs, and the number it printed)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % node -e 'const fs = require("fs"); const items = JSON.parse(fs.readFileSync("site/data.json", "utf8")); console.log(items.length);'
+10
 ```
 
-- **Where did the console.log text appear, and why is that different from Outcome 5:** YOUR ANSWER HERE
-- **Why can a Node script read my files, but a script in a web page cannot:** YOUR ANSWER HERE
+- **Where did the console.log text appear, and why is that different from Outcome 5:** The text appeared in the terminal because JavaScript was running in Node.js instead of the browser. In Outcome 5, console.log displayed messages in the browser's Developer Tools console.
+- **Why can a Node script read my files, but a script in a web page cannot:** Node.js can access local files using the built-in fs module. Browser JavaScript has restricted access to local files for security reasons.
 
 ### 2.2 `.gitignore` first
 
 ```text
-(cat .gitignore)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % printf 'node_modules/\n.env\n.DS_Store\n' > .gitignore
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % cat .gitignore
+node_modules/
+.env
+.DS_Store
 ```
 ```text
-(git status --short   after npm install: node_modules must not appear)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % git status --short
+ M .gitignore
+ M notebook-final.md
+?? hello.js
+?? package-lock.json
+?? package.json
 ```
 
-- **Why does `node_modules/` not belong in Git, and how does a teammate get the packages back:** YOUR ANSWER HERE
-- **Why does `.env` go in the same file:** YOUR ANSWER HERE
+- **Why does `node_modules/` not belong in Git, and how does a teammate get the packages back:** The node_modules folder contains installed packages and can be very large. A teammate can restore the packages by running npm install.
+
+- **Why does `.env` go in the same file:** The .env file can contain sensitive information, such as database passwords and connection strings. Adding it to .gitignore prevents these secrets from being accidentally committed to GitHub.
 
 ### 2.3 package.json and npm
 
 ```text
-(cat package.json)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % cat package.json
+{
+  "name": "studio-project-1",
+  "version": "1.0.0",
+  "description": "**Tagline:** Find and explore Canadian immigration selection updates.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node index.js",
+    "dev": "nodemon index.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rishabhssworld/studio-project-1.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/rishabhssworld/studio-project-1/issues"
+  },
+  "homepage": "https://github.com/rishabhssworld/studio-project-1#readme",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
 ```
 ```text
-(ls node_modules | wc -l   and   ls package-lock.json)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % ls node_modules | wc -l
+     108
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % ls package-lock.json
+package-lock.json
 ```
 
-- **What `package-lock.json` is for:** YOUR ANSWER HERE
-- **What `npm start` runs, and why it is better than everyone typing the file name:** YOUR ANSWER HERE
+- **What `package-lock.json` is for:** It records the exact installed versions of packages and their dependencies so other developers can reproduce the same installation.
+- **What `npm start` runs, and why it is better than everyone typing the file name:** It runs node index.js. It provides a standard command for starting the application without needing to remember the name of the server file.
 
 ### 2.4 My first module
 
 ```js
-YOUR ANSWER HERE
+function validateItem(body) {
+  if (
+    !body ||
+    !["Express Entry", "OINP", "RCIP"].includes(body.program)
+  ) {
+    return "Please select a program.";
+  }
+
+  if (typeof body.stream !== "string" || body.stream.trim() === "") {
+    return "Please enter a stream name.";
+  }
+
+  if (
+    typeof body.date !== "string" ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(body.date) ||
+    Number.isNaN(Date.parse(body.date)) ||
+    new Date(body.date).toISOString().slice(0, 10) !== body.date ||
+    body.date.startsWith("0000-")
+  ) {
+    return "Please enter a valid selection date.";
+  }
+
+  if (
+    !Number.isInteger(body.invitations) ||
+    body.invitations <= 0 ||
+    body.invitations > 2147483647
+  ) {
+    return "Please enter a valid number of invitations.";
+  }
+
+  if (
+    body.cutoffscore !== null &&
+    body.cutoffscore !== undefined &&
+    (!Number.isInteger(body.cutoffscore) ||
+      body.cutoffscore < 0 ||
+      body.cutoffscore > 2147483647)
+  ) {
+    return "Please enter a valid cutoff score.";
+  }
+
+  if (body.source !== "" && body.source !== undefined) {
+    try {
+      const url = new URL(body.source);
+
+      if (typeof body.source !== "string" || url.protocol !== "https:") {
+        return "Please enter a valid HTTPS URL.";
+      }
+    } catch {
+      return "Please enter a valid HTTPS URL.";
+    }
+  }
+
+  return "";
+}
+
+module.exports = validateItem;
 ```
 
 ```text
 (four calls of validateItem from the terminal, one for each rule and one good one: the exact output of each)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % node
+Welcome to Node.js v26.14.0.
+Type ".help" for more information.
+> const validateItem = require("./validateItem");
+undefined
+> const item = {
+|   program: "RCIP",
+|   stream: "Sudbury - Intake 3",
+|   date: "2025-09-15",
+|   invitations: 50,
+|   cutoffscore: 80,
+|   source: "https://investsudbury.ca"
+| };
+undefined
+> validateItem({ ...item, program: "" })
+'Please select a program.'
+> validateItem({ ...item, stream: "" })
+'Please enter a stream name.'
+> validateItem({ ...item, date: "invalid" })
+'Please enter a valid selection date.'
+> validateItem({ ...item, invitations: -5 })
+'Please enter a valid number of invitations.'
+> validateItem({ ...item, cutoffscore: -10 })
+'Please enter a valid cutoff score.'
+> validateItem({ ...item, source: "http://example.com" })
+'Please enter a valid HTTPS URL.'
+> validateItem(item)
+''
 ```
 ```text
-(what Node says when you write  require("validateItem")  without ./ )
+> require("validateItem")
+Uncaught Error: Cannot find module 'validateItem'
+Require stack:
+- <repl>
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
+    at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
+    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
+    at Module._load (node:internal/modules/cjs/loader:1370:5)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.require (node:internal/modules/cjs/loader:1713:12)
+    at require (node:internal/modules/helpers:332:16) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [ '<repl>' ]
+}
 ```
 
-- **What the `./` tells Node:** YOUR ANSWER HERE
-- **Why my validator returns a message and not true or false:** YOUR ANSWER HERE
+- **What the `./` tells Node:** It tells Node to look for the module in the current directory instead of searching for an installed package.
+
+- **Why my validator returns a message and not true or false:** Returning a message tells the user exactly which validation rule failed. An empty string means that all validation rules passed.
 
 ```text
-(git log v0.2.0..HEAD --oneline | wc -l   after Part 2)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % git log v0.2.0..HEAD --oneline | wc -l
+       6
 ```
 
 ---
@@ -267,34 +425,84 @@ YOUR ANSWER HERE
 
 ### 3.1 Hello Express
 
-- **The address I opened, and what the browser showed:** YOUR ANSWER HERE
-- **What the terminal printed when I opened it:** YOUR ANSWER HERE
-- **What `req` and `res` are, in one line each:** YOUR ANSWER HERE
-
+- **The address I opened, and what the browser showed:** I opened http://localhost:3000 and the browser displayed "Server is running."
+- **What the terminal printed when I opened it:** The server displayed its startup message. Opening the page did not produce a request log because logging middleware had not been added yet.
+- **What `req` and `res` are, in one line each:** 
+	- req: Represents the incoming HTTP request from the client.
+    - res: Allows the server to send an HTTP response back to the client.
+ 
 ### 3.2 Middleware
 
 ```js
-YOUR ANSWER HERE
+app.use((req, res, next) => {
+  console.log(req.method + " " + req.path);
+  next();
+});
+
+app.use(express.static("public"));
+app.use(express.json());
 ```
 
-- **What the logging middleware prints for a missing page, and why it still prints:** YOUR ANSWER HERE
-- **Why `express.static("public")` and `express.json()` are registered before the routes:** YOUR ANSWER HERE
+- **What the logging middleware prints for a missing page, and why it still prints:** It prints GET /nothing. The logging middleware runs before Express checks for a matching route, so even unsuccessful requests are logged.
+
+- **Why `express.static("public")` and `express.json()` are registered before the routes:** express.static serves frontend files before the route handlers. express.json converts incoming JSON request bodies into JavaScript objects so the route handlers can access them through req.body
 
 ### 3.3 Data in memory
 
 ```text
-(the Node line that shows the id problem of  tasks.length + 1  after a delete, and its output)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % node -e "let t = [{ id: 1 }, { id: 2 }]; t = t.filter(x => x.id !== 1); t.push({ id: t.length + 1 }); console.log(JSON.stringify(t))"
+[{"id":2},{"id":2}]
 ```
 
-- **Why I use a `nextId` counter and not `length + 1`:** YOUR ANSWER HERE
+- **Why I use a `nextId` counter and not `length + 1`:** Using the array length to generate an ID can create duplicate IDs after a record is deleted. The nextId counter keeps increasing whenever a record is added, so each new record receives a unique ID.
 
 ### 3.4 to 3.6 My three routes
 
 ```js
-YOUR ANSWER HERE
+app.get("/updates", (req, res) => {
+  res.json(items);
+});
+
+app.post("/updates", (req, res) => {
+  const problem = validateItem(req.body);
+
+  if (problem !== "") {
+    return res.status(400).json({ error: problem });
+  }
+
+  const newItem = {
+    id: nextId,
+    program: req.body.program,
+    stream: req.body.stream.trim(),
+    date: req.body.date,
+    invitations: req.body.invitations,
+    cutoffscore: req.body.cutoffscore ?? null,
+    source: req.body.source?.trim() ?? "",
+    reviewed: false
+  };
+
+  nextId++;
+  items.push(newItem);
+
+  res.status(201).json(newItem);
+});
+
+app.delete("/updates/:id", (req, res) => {
+  const id = Number(req.params.id);
+
+  if (!Number.isInteger(id) || id <= 0) {
+    return res.status(400).json({
+      error: "The id must be a positive whole number."
+    });
+  }
+
+  items = items.filter((item) => item.id !== id);
+
+  res.status(204).send();
+});
 ```
 
-- **What happened when I took `Number()` away in the delete route, and what the client saw:** YOUR ANSWER HERE
+- **What happened when I took `Number()` away in the delete route, and what the client saw:** The ID remained a string because URL parameters are received as strings. Number.isInteger() returned false, and the server responded with 400 Bad Request and the message "The id must be a positive whole number." The record was not deleted.
 
 ### 3.7 Tests with curl (or Postman)
 
@@ -302,36 +510,178 @@ YOUR ANSWER HERE
 
 ```text
 (G1: the list)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % curl -i http://localhost:3000/updates
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 2608
+ETag: W/"a30-BhszU4Dl4jB5WRQ0N1yL8Kcalds"
+Date: Thu, 17 Dec 2026 01:38:28 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+[{"id":1,"program":"OINP","stream":"Foreign Worker Stream - Eastern Ontario","date":"2025-12-11","invitations":89,"cutoffscore":54,"source":"https://www.ontario.ca/page/invitations-apply-oinp","reviewed":false},{"id":2,"program":"OINP","stream":"Foreign Worker Stream - Northern Ontario","date":"2025-12-11","invitations":29,"cutoffscore":51,"source":"https://www.ontario.ca/page/invitations-apply-oinp","reviewed":false},{"id":3,"program":"OINP","stream":"International Student Stream - Eastern Ontario","date":"2025-12-11","invitations":93,"cutoffscore":77,"source":"https://www.ontario.ca/page/invitations-apply-oinp","reviewed":false},{"id":4,"program":"OINP","stream":"Foreign Worker Stream - Regional Economic Development through Immigration (REDI)","date":"2025-12-10","invitations":29,"cutoffscore":45,"source":"https://www.ontario.ca/page/invitations-apply-oinp","reviewed":false},{"id":5,"program":"OINP","stream":"Foreign Worker Stream - Healthcare & Early Childhood Education","date":"2025-12-10","invitations":398,"cutoffscore":49,"source":"https://www.ontario.ca/page/invitations-apply-oinp","reviewed":false},{"id":6,"program":"Express Entry","stream":"French Language Proficiency","date":"2025-10-06","invitations":4500,"cutoffscore":432,"source":"https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds/invitations.html?q=371","reviewed":false},{"id":7,"program":"Express Entry","stream":"French Language Proficiency","date":"2025-03-21","invitations":7500,"cutoffscore":379,"source":"https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds/invitations.html?q=341","reviewed":false},{"id":8,"program":"Express Entry","stream":"Healthcare and Social Services Occupations","date":"2025-05-02","invitations":500,"cutoffscore":510,"source":"https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds/invitations.html?q=345","reviewed":false},{"id":9,"program":"RCIP","stream":"Sudbury - Intake 1","date":"2025-06-27","invitations":66,"cutoffscore":84,"source":"https://investsudbury.ca/why-sudbury/newcomers/rcip-and-fcip-candidates/","reviewed":false},{"id":10,"program":"RCIP","stream":"Sudbury - Intake 2","date":"2025-07-18","invitations":77,"cutoffscore":83,"source":"https://investsudbury.ca/why-sudbury/newcomers/rcip-and-fcip-candidates/","reviewed":false}]% 
 ```
 ```text
 (P1: a good POST)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % curl -i -X POST http://localhost:3000/updates \
+> -H "Content-Type: application/json" \
+> -d '{"program":"RCIP","stream":"Sudbury - Test Intake","date":"2025-09-15","invitations":50,"cutoffscore":80,"source":"https://investsudbury.ca"}'
+HTTP/1.1 201 Created
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 166
+ETag: W/"a6-PZiWz0s+t2RhoA3AFOJleWSCIm8"
+Date: Thu, 17 Dec 2026 01:39:01 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"id":11,"program":"RCIP","stream":"Sudbury - Test Intake","date":"2025-09-15","invitations":50,"cutoffscore":80,"source":"https://investsudbury.ca","reviewed":false}%    
 ```
 ```text
 (P2 to P6: every refused POST, one after the other)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % curl -i -X POST http://localhost:3000/updates -H "Content-Type: application/json" -d '{"program":""}'
+HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 36
+ETag: W/"24-TK7u7iC4dpmiqSnn16gOz0vsMwo"
+Date: Thu, 17 Dec 2026 01:39:34 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"error":"Please select a program."}%                                        
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % curl -i -X POST http://localhost:3000/updates -H "Content-Type: application/json" -d '{"program":"RCIP","stream":""}'
+HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 39
+ETag: W/"27-5EuQhCwxFm/P3pS2m1WlVqKbiEI"
+Date: Thu, 17 Dec 2026 01:39:39 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"error":"Please enter a stream name."}%                                     
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % curl -i -X POST http://localhost:3000/updates -H "Content-Type: application/json" -d '{"program":"RCIP","stream":"Sudbury","date":"invalid"}'
+HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 48
+ETag: W/"30-CrpdWL+jpU6KGu6bw6h703fMEnc"
+Date: Thu, 17 Dec 2026 01:39:44 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"error":"Please enter a valid selection date."}%                            
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % curl -i -X POST http://localhost:3000/updates -H "Content-Type: application/json" -d '{"program":"RCIP","stream":"Sudbury","date":"2025-09-15","invitations":-5}'
+HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 55
+ETag: W/"37-hPynLGgDpydikiH37AW8PtmmXRM"
+Date: Thu, 17 Dec 2026 01:39:49 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"error":"Please enter a valid number of invitations."}%                     
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % curl -i -X POST http://localhost:3000/updates -H "Content-Type: application/json" -d '{"program":"RCIP","stream":"Sudbury","date":"2025-09-15","invitations":50,"cutoffscore":-10}'
+HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 46
+ETag: W/"2e-GNq0Zu2w+bpmnfCVIj8pVJw3OpM"
+Date: Thu, 17 Dec 2026 01:39:55 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"error":"Please enter a valid cutoff score."}%                              
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % curl -i -X POST http://localhost:3000/updates -H "Content-Type: application/json" -d '{"program":"RCIP","stream":"Sudbury","date":"2025-09-15","invitations":50,"cutoffscore":80,"source":"http://example.com"}'
+HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 43
+ETag: W/"2b-uzWAfcF9oUFYs6diWVTXy2DoiaI"
+Date: Thu, 17 Dec 2026 01:39:59 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
 ```
 ```text
 (D1: a DELETE, then the list again)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % curl -i -X DELETE http://localhost:3000/updates/11
+HTTP/1.1 204 No Content
+X-Powered-By: Express
+Date: Thu, 17 Dec 2026 01:40:25 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
 ```
 ```text
 (D2 and D3, and X1: the wrong path)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % curl -i -X DELETE http://localhost:3000/updates/999
+HTTP/1.1 204 No Content
+X-Powered-By: Express
+Date: Thu, 17 Dec 2026 01:40:35 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % curl -i -X DELETE http://localhost:3000/updates/abc
+HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 51
+ETag: W/"33-RSQTEmAxqAyHuFZA01Oqnl29Ybg"
+Date: Thu, 17 Dec 2026 01:40:40 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"error":"The id must be a positive whole number."}%    
+
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % curl -i http://localhost:3000/unknown
+HTTP/1.1 404 Not Found
+X-Powered-By: Express
+Content-Security-Policy: default-src 'none'
+X-Content-Type-Options: nosniff
+Content-Type: text/html; charset=utf-8
+Content-Length: 146
+Date: Thu, 17 Dec 2026 01:40:45 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Error</title>
+</head>
+<body>
+<pre>Cannot GET /unknown</pre>
+</body>
+</html>
 ```
 
 ### 3.8 Query strings
 
 ```text
 (a request with ?x=1&y=two, and what the terminal printed from req.query)
+$ curl "http://localhost:3000/updates?x=1&y=two"
+
+Server terminal:
+GET /updates
+[Object: null prototype] { x: '1', y: 'two' }
 ```
 
-- **Where in the request does each of these live: `req.params`, `req.query`, `req.body`:** YOUR ANSWER HERE
+- **Where in the request does each of these live: `req.params`, `req.query`, `req.body`:** 
+	- req.params: Values inside the URL path, such as the ID in /updates/11.
+    - req.query: Values after the question mark in the URL, such as ?x=1&y=two.
+    - req.body: Data sent inside the HTTP request body, such as the JSON object in a POST request.
 
 ### 3.9 Express serves my Milestone 2 site
 
-- **The address of my page now (no Live Server):** YOUR ANSWER HERE
-- **What the Network panel showed for the data request, and what is the same and different from Milestone 2:** YOUR ANSWER HERE
+- **The address of my page now (no Live Server):** http://localhost:3000
+- **What the Network panel showed for the data request, and what is the same and different from Milestone 2:** The Network panel showed a GET request for data.json with status 200 OK. The website still fetches the same JSON data as Milestone 2, but Express now serves the website and its files instead of Live Server
 
 ### 3.10 Restart test
 
-- **What I added, what happened after the server restarted, and why:** YOUR ANSWER HERE
+- **What I added, what happened after the server restarted, and why:** I added a selection update called "Restart Test" using a POST request. I confirmed that it appeared in the GET response. After stopping and restarting the Node.js server, the record was no longer available because the data was stored in a temporary JavaScript array rather than a persistent database.
 
 ```text
 (git log v0.2.0..HEAD --oneline | wc -l   after the merge of feature/server-api: expect about 12)
@@ -807,7 +1157,7 @@ YOUR ANSWER HERE
 | 5 | |
 | 6 | |
 | 7 | |
-| 8 | |
+| 8 | I built an Express server with GET, POST and DELETE routes, middleware and HTTP status codes, and tested it using curl. |
 | 9 | |
 | 10 | |
 | 11 | |
