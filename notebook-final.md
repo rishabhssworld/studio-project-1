@@ -425,10 +425,12 @@ Require stack:
 
 ### 3.1 Hello Express
 
-- **The address I opened, and what the browser showed:** YOUR ANSWER HERE
-- **What the terminal printed when I opened it:** YOUR ANSWER HERE
-- **What `req` and `res` are, in one line each:** YOUR ANSWER HERE
-
+- **The address I opened, and what the browser showed:** I opened http://localhost:3000 and the browser displayed "Server is running."
+- **What the terminal printed when I opened it:** The server displayed its startup message. Opening the page did not produce a request log because logging middleware had not been added yet.
+- **What `req` and `res` are, in one line each:** 
+	- req: Represents the incoming HTTP request from the client.
+    - res: Allows the server to send an HTTP response back to the client.
+ 
 ### 3.2 Middleware
 
 ```js
