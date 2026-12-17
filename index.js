@@ -12,6 +12,13 @@ const express = require("express");
 const app = express();
 
 /* 3. MIDDLEWARE (the order matters: top to bottom) */
+app.use((req, res, next) => {
+  console.log(req.method + " " + req.path);
+  next();
+});
+
+app.use(express.static("public"));
+app.use(express.json());
 
 /* 4. DATA (Part 3 only: a temporary array. Part 4 replaces it) */
 

@@ -434,11 +434,18 @@ Require stack:
 ### 3.2 Middleware
 
 ```js
-YOUR ANSWER HERE
+app.use((req, res, next) => {
+  console.log(req.method + " " + req.path);
+  next();
+});
+
+app.use(express.static("public"));
+app.use(express.json());
 ```
 
-- **What the logging middleware prints for a missing page, and why it still prints:** YOUR ANSWER HERE
-- **Why `express.static("public")` and `express.json()` are registered before the routes:** YOUR ANSWER HERE
+- **What the logging middleware prints for a missing page, and why it still prints:** It prints GET /nothing. The logging middleware runs before Express checks for a matching route, so even unsuccessful requests are logged.
+
+- **Why `express.static("public")` and `express.json()` are registered before the routes:** express.static serves frontend files before the route handlers. express.json converts incoming JSON request bodies into JavaScript objects so the route handlers can access them through req.body
 
 ### 3.3 Data in memory
 
