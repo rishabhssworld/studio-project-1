@@ -5,7 +5,7 @@
 **Student name:** Rishabh Bhutani
 **GitHub username:** rishabhssworld
 **Project name:** PR Pathway hub
-**Live site:** https://...
+**Live site:** https://pr-pathway-hub.onrender.com
 **Repository:** https://github.com/...
 
 > This notebook is my own individual work. I wrote my own plan, code, tests and reflections. I can explain every line of my code.
@@ -931,29 +931,58 @@ Keep-Alive: timeout=5
 
 ```text
 (PORT=4000 npm start   or the Windows form: the line that proves the port comes from the environment)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % PORT=4000 npm start
+
+> studio-project-1@1.0.0 start
+> node index.js
+
+◇ injected env (2) from .env
+Server listening on port 4000
 ```
 
-- **The Pull Request link, and the line in it that closes the Database issue:** YOUR ANSWER HERE
+- **The Pull Request link, and the line in it that closes the Database issue:** https://github.com/rishabhssworld/studio-project-1/pull/19 — Closes #13
 
 ```text
 (git log v0.2.0..HEAD --oneline | wc -l   after the merge of feature/database: expect about 20)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % git log v0.2.0..HEAD --oneline | wc -l
+      19
 ```
 
 ### 4.9 My first deploy
 
-- **Where my production database lives (Render PostgreSQL), its region, the date I created it, and the date it expires (30 days later):** YOUR ANSWER HERE
-- **Which address the web service uses, and which one I used from my computer to run my SQL files (internal or external), and why:** YOUR ANSWER HERE
-- **The names of the settings in the Render dashboard (names only, no values), and whether I needed DATABASE_SSL:** YOUR ANSWER HERE
+- **Where my production database lives (Render PostgreSQL), its region, the date I created it, and the date it expires (30 days later):** Render PostgreSQL, Virginia (US East). Created on December 17, 2026, and expires on January 16, 2027.
+- **Which address the web service uses, and which one I used from my computer to run my SQL files (internal or external), and why:** The Render web service uses the Internal Database URL to connect through Render's private network. I used the External Database URL from my Mac to execute schema.sql and seed.sql.
+- **The names of the settings in the Render dashboard (names only, no values), and whether I needed DATABASE_SSL:** DATABASE_URL and DATABASE_SSL. DATABASE_SSL was set to false for the internal connection.
 
 ```text
-(how I ran schema.sql and seed.sql against the production database, and the output of SELECT count(*))
+$ read -r -s RENDER_DATABASE_URL
+(External Database URL entered privately)
+
+$ PGSSLMODE=require "$(brew --prefix postgresql@17)/bin/psql" "$RENDER_DATABASE_URL" -v ON_ERROR_STOP=1 -1 -f schema.sql -f seed.sql
+
+CREATE TABLE
+INSERT 0 10
+
+$ PGSSLMODE=require "$(brew --prefix postgresql@17)/bin/psql" "$RENDER_DATABASE_URL" -c "SELECT count(*) FROM updates;"
+
+ count
+-------
+    10
+(1 row)
+
+$ unset RENDER_DATABASE_URL
 ```
 
 ```text
-(curl -i https://MY-LIVE-ADDRESS/items   the status line and the first line of the answer)
+$ curl -i https://pr-pathway-hub.onrender.com/updates
+
+HTTP/2 200
+content-type: application/json; charset=utf-8
+
+[{"id":1,"program":"OINP","stream":"Foreign Worker Stream - Eastern Ontario","date":"2025-12-11","invitations":89,"cutoffscore":54,"source":"https://www.ontario.ca/page/invitations-apply-oinp","reviewed":false}, ...]
 ```
 
-- **Anything that went wrong on the first deploy, how I found out, and the fix (or "nothing"):** YOUR ANSWER HERE
+- **Anything that went wrong on the first deploy, how I found out, and the fix (or "nothing"):** Nothing. The initial Render deployment was successful. I verified it by sending a GET request using curl, which returned HTTP status 200 and all 10 selection updates from the production database.
 
 ---
 
@@ -1328,7 +1357,7 @@ YOUR ANSWER HERE
 | 6 | |
 | 7 | |
 | 8 | I built an Express server with GET, POST and DELETE routes, middleware and HTTP status codes, and tested it using curl. |
-| 9 | |
+| 9 | I used PostgreSQL to store selection updates permanently and parameterized SQL queries to retrieve, insert and delete records. |
 | 10 | |
 | 11 | |
 | 12 | |
