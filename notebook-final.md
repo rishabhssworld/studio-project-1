@@ -2,9 +2,9 @@
 
 > **How to use this notebook.** Replace every line that says `YOUR ANSWER HERE` (and delete the grey instruction lines that start with `>`) with your own work. Keep the headings. Commit after each part. Do not leave any instruction text in your final version. Save this file in the root of your repository as `notebook-final.md`.
 
-**Student name:** YOUR FULL NAME
-**GitHub username:** YOUR GITHUB USERNAME
-**Project name:** YOUR PROJECT NAME
+**Student name:** Rishabh Bhutani
+**GitHub username:** rishabhssworld
+**Project name:** PR Pathway hub
 **Live site:** https://...
 **Repository:** https://github.com/...
 
@@ -17,23 +17,44 @@
 ### 0.1 My repository
 
 ```text
-(git status   and   git tag   and   git log v0.2.0..HEAD --oneline | wc -l   before you start: expect a clean tree, v0.1.0 and v0.2.0, and 0)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % git status
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % git tag
+v0.1.0
+v0.2.0
+
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % git log v0.2.0..HEAD --oneline | wc -l
+       2
+       
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % git log v0.2.0..HEAD --oneline
+874a9bf (HEAD -> main, origin/main, origin/HEAD) Refine Milestone 2 code and add explanatory comments
+e0ec395 Document final Milestone 2 release evidence
 ```
 
 ### 0.2 My tools
 
 ```text
-(node -v   and   npm -v   and   curl --version | head -1)
+
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % node -v
+v26.14.0
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % npm -v
+11.21.3
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % curl --version | head -1
+curl 8.7.1 (x86_64-apple-darwin26.0) libcurl/8.7.1 (SecureTransport) LibreSSL/3.3.6 zlib/1.2.12 nghttp2/1.69.0
 ```
 
-- **Render account created and connected to GitHub:** YOUR ANSWER HERE
-- **How I will send test requests (curl, curl.exe or Postman):** YOUR ANSWER HERE
+- **Render account created and connected to GitHub:** Yes, I created a Render account using my GitHub account.
+- **How I will send test requests (curl, curl.exe or Postman):** I will use curl in my Mac terminal to send and test HTTP requests.
 
 ### 0.3 My database platform
 
-- **Platform I chose for development (local PostgreSQL, or the name of a hosted service):** YOUR ANSWER HERE
-- **How I will run SQL (psql, a GUI such as pgAdmin, or the provider's SQL editor):** YOUR ANSWER HERE
-- **Why I chose it (one sentence):** YOUR ANSWER HERE
+- **Platform I chose for development (local PostgreSQL, or the name of a hosted service):** Local PostgreSQL 17
+- **How I will run SQL (psql, a GUI such as pgAdmin, or the provider's SQL editor):** Using psql in my Mac terminal
+- **Why I chose it (one sentence):** It is free and allows me to develop and test my database locally without an internet connection.
 
 ### 0.4 My five issues
 
@@ -41,18 +62,26 @@
 
 | Issue | Title (as written on GitHub) | Branch | Pull Request closes it? |
 |---|---|---|---|
-| Server (Parts 2 and 3) | | `feature/server-api` | Yes |
-| Database (Part 4) | | `feature/database` | Yes |
-| Connect (Part 5) | | `feature/connect-client` | Yes |
-| Deploy (Parts 4.9 and 7) | | `feature/deploy` | Closed by me, with the live URL in a comment |
-| Docs (Part 8) | | `feature/docs-showcase` | Yes |
+| Server (Parts 2 and 3) | Build Express server and REST API  | `feature/server-api` | Yes |
+| Database (Part 4) | Integrate PostgreSQL database | `feature/database` | Yes |
+| Connect (Part 5) | Connect frontend to backend API | `feature/connect-client` | Yes |
+| Deploy (Parts 4.9 and 7) | Deploy PR Pathway Hub on Render  | `feature/deploy` | Closed by me, with the live URL in a comment |
+| Docs (Part 8) | Complete documentation and final release | `feature/docs-showcase` | Yes |
 
-**Issue numbers:** Server #__ , Database #__ , Connect #__ , Deploy #__ , Docs #__
+**Issue numbers:** Server #12 , Database #13 , Connect #14 , Deploy #15 , Docs #16
 
 ### 0.5 Starter files
 
-```text
-(git status --short   after you copy the starter files into the repository)
+```textwh
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % git status --short
+?? .env.example
+?? README-template.md
+?? index.js
+?? notebook-final.md
+?? schema.sql
+?? screenshots/final/
+?? seed.sql
+?? validateItem.js
 ```
 
 ---
@@ -63,18 +92,26 @@
 
 > One row per request. Use your own plural noun in the paths (for example `/offers`). Write the exact messages now, and use them exactly in the code. The messages for the Add rules are the same ones you wrote in Milestone 2, in the same order.
 
-**My resource name (plural, lower case):** YOUR ANSWER HERE
+**My resource name (plural, lower case):** updates
+
+**My resource name (plural, lower case):** updates
 
 | Method and path | What it does | What the browser sends | Success: status and body | Errors: status and exact body |
 |---|---|---|---|---|
-| GET | Return every item | nothing | | |
-| POST | Create one item | | | |
-| DELETE /...:id | Remove one item | nothing (the id is in the path) | | |
+| GET /updates | Return every selection update | Nothing | 200 — JSON array of all updates | 500 — `{"error":"Server error. Please try again."}` |
+| POST /updates | Create one selection update | program, stream, date, invitations, cutoffscore, source | 201 — JSON object containing the newly created update | 400 — `{"error":"Please select a program."}` <br> 400 — `{"error":"Please enter a stream name."}` <br> 400 — `{"error":"Please enter a valid selection date."}` <br> 400 — `{"error":"Please enter a valid number of invitations."}` <br> 400 — `{"error":"Please enter a valid cutoff score."}` <br> 400 — `{"error":"Please enter a valid HTTPS URL."}` <br> 500 — `{"error":"Server error. Please try again."}` |
+| DELETE /updates/:id | Remove one selection update | Nothing (the id is in the path) | 204 — No response body | 400 — `{"error":"The id must be a positive whole number."}` <br> 500 — `{"error":"Server error. Please try again."}` |
 
-- **What my server does when DELETE gets an id that does not exist (204 as in Outcome 8, or 404), and why:** YOUR ANSWER HERE
-- **Which fields the form sends, and which fields the database fills in by itself (defaults):** YOUR ANSWER HERE
-- **The Remove button text, and the exact message if a remove fails:** YOUR ANSWER HERE
-- **The exact message when the browser cannot reach the server at all (add, remove and load):** YOUR ANSWER HERE
+- **What my server does when DELETE gets an id that does not exist (204 as in Outcome 8, or 404), and why:** Returns 204 because the requested record is already absent.
+
+- **Which fields the form sends, and which fields the database fills in by itself (defaults):** The form sends program, stream, date, invitations, cutoffscore and source. The database generates the id and sets reviewed to false by default.
+
+- **The Remove button text, and the exact message if a remove fails:** "Remove" and "Unable to remove selection update. Please try again later."
+
+- **The exact message when the browser cannot reach the server at all (add, remove and load):** 
+  - Add: "Unable to add selection update. Please try again later."
+  - Remove: "Unable to remove selection update. Please try again later."
+  - Load: "Unable to load selection updates. Please try again later."
 
 ### 1.2 Data model
 
@@ -84,19 +121,27 @@
 
 | JSON field (Milestone 2) | Column name | SQL type | Constraint or default | Why |
 |---|---|---|---|---|
-| id | id | SERIAL | PRIMARY KEY | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
+| id | id | SERIAL | PRIMARY KEY | Uniquely identifies each update |
+| program | program | TEXT | NOT NULL | Stores the immigration program |
+| stream | stream | TEXT | NOT NULL | Stores the immigration stream |
+| date | date | DATE | NOT NULL | Stores the selection date |
+| invitations | invitations | INTEGER | NOT NULL | Stores the number of invitations issued |
+| cutoffScore | cutoffscore | INTEGER | DEFAULT NULL | The cutoff score may not be published |
+| source | source | TEXT | NOT NULL DEFAULT '' | Stores the optional source URL |
+| reviewed | reviewed | BOOLEAN | NOT NULL DEFAULT false | New updates are not reviewed by default |
 
-**Second entity (on paper, in my own project):** YOUR ANSWER HERE
+**Second entity (on paper, in my own project):** Immigration programs (programs)
 
-**The relationship between the two (one-to-many: which side is "one", which side is "many"):** YOUR ANSWER HERE
+**The relationship between the two (one-to-many: which side is "one", which side is "many"):** One-to-many. One immigration program can have many selection updates, but each selection update belongs to one immigration program.
 
 ```sql
-YOUR ANSWER HERE
+CREATE TABLE programs (
+  id SERIAL PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE
+);
+
+-- Foreign key for the updates table:
+-- program_id INTEGER REFERENCES programs(id)
 ```
 
 > The SQL above is the second table's `CREATE TABLE` including the foreign key line. Writing it is required. Building it is a bonus.
@@ -107,23 +152,39 @@ YOUR ANSWER HERE
 
 | ID | Layer | Do this | You should see |
 |---|---|---|---|
-| G1 | API | | |
-| G2 | API | | |
-| P1 | API | | |
-| P2 | API | | |
-| P3 | API | | |
-| P4 | API | | |
-| P5 | API | | |
-| P6 | API | | |
-| D1 | API | | |
-| D2 | API | | |
-| D3 | API | | |
-| X1 | API | A path that does not exist | |
-| R1 | Database | Add an item, restart the server, ask for the list | |
-| R2 | Page | Add an item in the page, reload the page | |
-| L1 | Live | Run G1, P1 and D1 against the live address | |
-| RM1 | Page | Press Remove on a card | |
-| RM2 | Page | Press Remove on a card while a search is active | |
+| G1 | API | GET /updates | 200 and a JSON array of all updates |
+| G2 | API | GET /updates when the table is empty | 200 and an empty JSON array |
+| P1 | API | POST a valid selection update | 201 and the newly created record |
+| P2 | API | POST without a program | 400 — Please select a program. |
+| P3 | API | POST without a stream | 400 — Please enter a stream name. |
+| P4 | API | POST with an invalid date | 400 — Please enter a valid selection date. |
+| P5 | API | POST with negative invitations | 400 — Please enter a valid number of invitations. |
+| P6 | API | POST with a negative cutoff score | 400 — Please enter a valid cutoff score. |
+| P7 | API | POST with an invalid HTTPS URL | 400 — Please enter a valid HTTPS URL. |
+| D1 | API | DELETE an existing update | 204 and the record is removed |
+| D2 | API | DELETE a nonexistent update | 204 with no response body |
+| D3 | API | DELETE /updates/abc | 400 — The id must be a positive whole number. |
+| X1 | API | GET /unknown | 404 Not Found |
+| R1 | Database | Add an update, restart the server and request the list | The added update is still available |
+| R2 | Page | Add an update and reload the page | The added update is still displayed |
+| L1 | Live | Run G1, P1 and D1 against the live address | All three requests succeed |
+| RM1 | Page | Press Remove on a card | The card disappears and the count updates |
+| RM2 | Page | Remove a card while a search is active | The card disappears and the search remains active |
+| S1 | Show | Open the Browse Updates page | All selection updates from the server appear |
+| S2 | Show | Open the Home page | The three latest selection updates appear |
+| S3 | Show | Load the page using a slow internet simulation | Loading selection updates... |
+| S4 | Show | Stop the server or block the API request | Unable to load selection updates. Please try again later. |
+| S5 | Show | Load the page when the database table is empty | No selection updates available. |
+| F1 | Find | Search for OINP | Only matching OINP updates appear |
+| F2 | Find | Search for oinp with extra spaces | The same results as F1 appear |
+| F3 | Find | Search for Foreign Worker | Only updates matching that stream appear |
+| F4 | Find | Search for xyz123 | No selection updates match your search. The result count shows zero matches |
+| F5 | Find | Clear the search, select RCIP and search for Sudbury | Only matching Sudbury RCIP updates appear, with the correct result count |
+| A1 | Add | Submit without selecting a program | Please select a program. |
+| A2 | Add | Enter an empty stream name or only spaces | Please enter a stream name. |
+| A3 | Add | Leave the selection date empty | Please enter a valid selection date. |
+| A4 | Add | Enter negative or decimal values for invitations | Please enter a valid number of invitations. |
+| A5 | Add | Enter valid information and submit the form | A new card appears, the count increases and the form clears |
 
 ### 1.4 "Done when" checklists
 
@@ -131,11 +192,11 @@ YOUR ANSWER HERE
 
 | Issue | "Done when" (three checks, with test ids) |
 |---|---|
-| Server | |
-| Database | |
-| Connect | |
-| Deploy | |
-| Docs | |
+| Server #12 | GET returns all updates (G1); POST creates a valid update (P1); DELETE removes an existing update (D1). |
+| Database #13 | Updates are retrieved from PostgreSQL (G1); new updates survive a server restart (R1); deleted updates are no longer returned (D1). |
+| Connect #14 | All updates appear on the page (S1); valid updates can be added through the form (A5); updates can be removed from the page (RM1). |
+| Deploy #15 | Live GET returns 200 (L1/G1); live POST returns 201 (L1/P1); live DELETE returns 204 (L1/D1). |
+| Docs #16 | README documents the tested GET endpoint (G1); notebook contains persistence test evidence (R1); README contains the verified live URL (L1). |
 
 ---
 
