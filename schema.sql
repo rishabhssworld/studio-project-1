@@ -4,11 +4,15 @@
 
 -- Example from a different project (do not copy it):
 --
--- CREATE TABLE books (
---   id      SERIAL PRIMARY KEY,
---   title   TEXT    NOT NULL,
---   pages   INTEGER NOT NULL,
---   read    BOOLEAN NOT NULL DEFAULT false
--- );
+CREATE TABLE updates (
+    id SERIAL PRIMARY KEY,
+    program TEXT NOT NULL,
+    stream TEXT NOT NULL,
+    date DATE NOT NULL,
+    invitations INTEGER NOT NULL,
+    cutoffscore INTEGER DEFAULT NULL,
+    source TEXT NOT NULL DEFAULT '',
+    reviewed BOOLEAN NOT NULL DEFAULT false
+);
 
 -- YOUR CODE

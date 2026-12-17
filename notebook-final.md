@@ -694,69 +694,238 @@ GET /updates
 
 ### 4.1 My development database
 
-- **Connection string, with the password and host hidden (keep the shape):** `postgres://USER:***@HOST:PORT/NAME`
+- **Connection string, with the password and host hidden (keep the shape):** `postgres://USER@HOST:5432/pr_pathway_hub` (local development connection without a password)
 - **Proof that .env is ignored:**
 
 ```text
 (git check-ignore -v .env)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % git check-ignore -v .env
+.gitignore:12:.env      .env
 ```
 
 ### 4.2 schema.sql
 
 ```sql
-YOUR ANSWER HERE
+CREATE TABLE updates (
+    id SERIAL PRIMARY KEY,
+    program TEXT NOT NULL,
+    stream TEXT NOT NULL,
+    date DATE NOT NULL,
+    invitations INTEGER NOT NULL,
+    cutoffscore INTEGER DEFAULT NULL,
+    source TEXT NOT NULL DEFAULT '',
+    reviewed BOOLEAN NOT NULL DEFAULT false
+);
 ```
 
 ```text
-(the output that shows the table's columns: \d tablename in psql, or the same information from your tool)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % "$(brew --prefix postgresql@17)/bin/psql" -P pager=off -d pr_pathway_hub -c "\d updates"
+                               Table "public.updates"
+   Column    |  Type   | Collation | Nullable |               Default               
+-------------+---------+-----------+----------+-------------------------------------
+ id          | integer |           | not null | nextval('updates_id_seq'::regclass)
+ program     | text    |           | not null | 
+ stream      | text    |           | not null | 
+ date        | date    |           | not null | 
+ invitations | integer |           | not null | 
+ cutoffscore | integer |           |          | 
+ source      | text    |           | not null | ''::text
+ reviewed    | boolean |           | not null | false
+Indexes:
+    "updates_pkey" PRIMARY KEY, btree (id)
+
 ```
 
 ### 4.3 seed.sql
 
 ```sql
-YOUR ANSWER HERE
+INSERT INTO updates
+(program, stream, date, invitations, cutoffscore, source, reviewed)
+VALUES
+('OINP', 'Foreign Worker Stream - Eastern Ontario', '2025-12-11', 89, 54, 'https://www.ontario.ca/page/invitations-apply-oinp', false),
+
+('OINP', 'Foreign Worker Stream - Northern Ontario', '2025-12-11', 29, 51, 'https://www.ontario.ca/page/invitations-apply-oinp', false),
+
+('OINP', 'International Student Stream - Eastern Ontario', '2025-12-11', 93, 77, 'https://www.ontario.ca/page/invitations-apply-oinp', false),
+
+('OINP', 'Foreign Worker Stream - Regional Economic Development through Immigration (REDI)', '2025-12-10', 29, 45, 'https://www.ontario.ca/page/invitations-apply-oinp', false),
+
+('OINP', 'Foreign Worker Stream - Healthcare & Early Childhood Education', '2025-12-10', 398, 49, 'https://www.ontario.ca/page/invitations-apply-oinp', false),
+
+('Express Entry', 'French Language Proficiency', '2025-10-06', 4500, 432, 'https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds/invitations.html?q=371', false),
+
+('Express Entry', 'French Language Proficiency', '2025-03-21', 7500, 379, 'https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds/invitations.html?q=341', false),
+
+('Express Entry', 'Healthcare and Social Services Occupations', '2025-05-02', 500, 510, 'https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds/invitations.html?q=345', false),
+
+('RCIP', 'Sudbury - Intake 1', '2025-06-27', 66, 84, 'https://investsudbury.ca/why-sudbury/newcomers/rcip-and-fcip-candidates/', false),
+
+('RCIP', 'Sudbury - Intake 2', '2025-07-18', 77, 83, 'https://investsudbury.ca/why-sudbury/newcomers/rcip-and-fcip-candidates/', false);
+
 ```
 
 ```text
-(SELECT count(*) FROM yourtable;   and the row that has the tricky text)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % "$(brew --prefix postgresql@17)/bin/psql" -d pr_pathway_hub -f seed.sql
+INSERT 0 10
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % "$(brew --prefix postgresql@17)/bin/psql" -d pr_pathway_hub -c "SELECT count(*) FROM updates;"
+ count 
+-------
+    10
+(1 row)
+
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % "$(brew --prefix postgresql@17)/bin/psql" -d pr_pathway_hub -c "SELECT id, stream FROM updates WHERE id = 5;"
+ id |                             stream                             
+----+----------------------------------------------------------------
+  5 | Foreign Worker Stream - Healthcare & Early Childhood Education
+(1 row)
 ```
 
 ### 4.4 Constraints at work
 
 ```text
 (the error when you INSERT a row with no value for a NOT NULL column)
+pr_pathway_hub=# INSERT INTO updates (stream, date, invitations)
+VALUES ('Sudbury', '2025-09-15', 50);
+ERROR:  null value in column "program" of relation "updates" violates not-null constraint
+DETAIL:  Failing row contains (11, null, Sudbury, 2025-09-15, 50, null, , f).
 ```
 ```text
-(what happened when you INSERT a row with an empty title '' , and the SQL that removed it)
+pr_pathway_hub=# INSERT INTO updates (program, stream, date, invitations)
+VALUES ('', 'Sudbury', '2025-09-15', 50);
+INSERT 0 1
+pr_pathway_hub=# DELETE FROM updates WHERE program = '';
+DELETE 1
 ```
 
-- **What NOT NULL stops, and what it does not stop:** YOUR ANSWER HERE
-- **Why I still need validation on the server:** YOUR ANSWER HERE
+- **What NOT NULL stops, and what it does not stop:**  NOT NULL prevents a column from containing a NULL value. However, it does not prevent empty strings or other invalid values.
+
+- **Why I still need validation on the server:** Server-side validation checks whether the values are meaningful and follow the application's rules before inserting them into the database.
 
 ### 4.5 Connecting from Node
 
 ```text
-(the output of the one-line connection test, SELECT NOW())
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % node -e "require('dotenv').config(); const { Pool } = require('pg'); const pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: false }); pool.query('SELECT NOW()').then(r => { console.log(r.rows); pool.end(); })"
+◇ injected env (2) from .env
+[ { now: 2026-12-17T17:26:02.535Z } ]
 ```
 
-- **What the dotenv message says when the .env file is missing:** YOUR ANSWER HERE
+- **What the dotenv message says when the .env file is missing:** ◇ injected env (0) from .env-missing
 
 ### 4.6 My routes with PostgreSQL
 
 ```js
-YOUR ANSWER HERE
+app.get("/updates", async (req, res) => {
+  try {
+    const result = await pool.query("SELECT * FROM updates ORDER BY id");
+
+    res.json(result.rows);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      error: "Server error. Please try again.",
+    });
+  }
+});
+
+// Add a new selection update
+app.post("/updates", async (req, res) => {
+  const problem = validateItem(req.body);
+
+  if (problem !== "") {
+    return res.status(400).json({ error: problem });
+  }
+
+  try {
+    const result = await pool.query(
+      "INSERT INTO updates (program, stream, date, invitations, cutoffscore, source) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *",
+      [
+        req.body.program,
+        req.body.stream.trim(),
+        req.body.date,
+        req.body.invitations,
+        req.body.cutoffscore ?? null,
+        req.body.source?.trim() ?? "",
+      ],
+    );
+
+    res.status(201).json(result.rows[0]);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      error: "Server error. Please try again.",
+    });
+  }
+});
+
+// Remove a selection update
+app.delete("/updates/:id", async (req, res) => {
+  const id = Number(req.params.id);
+
+  if (!Number.isInteger(id) || id <= 0 || id > 2147483647) {
+    return res.status(400).json({
+      error: "The id must be a positive whole number.",
+    });
+  }
+
+  try {
+    await pool.query("DELETE FROM updates WHERE id = $1", [id]);
+
+    res.status(204).send();
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      error: "Server error. Please try again.",
+    });
+  }
+});
+
 ```
 
 ```text
-(a POST whose title is  x'); DROP TABLE yourtable;--   and the list afterwards)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % curl -i -X POST http://127.0.0.1:3000/updates \
+-H "Content-Type: application/json" \
+-d "{\"program\":\"RCIP\",\"stream\":\"x'); DROP TABLE updates;--\",\"date\":\"2025-09-15\",\"invitations\":50,\"cutoffscore\":80}"
+HTTP/1.1 201 Created
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 147
+ETag: W/"93-Zyhomks28AQ91kRysEFxJCkJTek"
+Date: Thu, 17 Dec 2026 17:46:46 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"id":13,"program":"RCIP","stream":"x'); DROP TABLE updates;--","date":"2025-09-15","invitations":50,"cutoffscore":80,"source":"","reviewed":false}%      
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % "$(brew --prefix postgresql@17)/bin/psql" -d pr_pathway_hub -c "SELECT count(*) FROM updates;"
+ count 
+-------
+    11
+(1 row)
+
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % curl -i http://127.0.0.1:3000/updates
+
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 2608
+ETag: W/"a30-BhszU4Dl4jB5WRQ0N1yL8Kcalds"
+Date: Thu, 17 Dec 2026 17:53:38 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+[{"id":1,"program":"OINP","stream":"Foreign Worker Stream - Eastern Ontario","date":"2025-12-11","invitations":89,"cutoffscore":54,"source":"https://www.ontario.ca/page/invitations-apply-oinp","reviewed":false},{"id":2,"program":"OINP","stream":"Foreign Worker Stream - Northern Ontario","date":"2025-12-11","invitations":29,"cutoffscore":51,"source":"https://www.ontario.ca/page/invitations-apply-oinp","reviewed":false},{"id":3,"program":"OINP","stream":"International Student Stream - Eastern Ontario","date":"2025-12-11","invitations":93,"cutoffscore":77,"source":"https://www.ontario.ca/page/invitations-apply-oinp","reviewed":false},{"id":4,"program":"OINP","stream":"Foreign Worker Stream - Regional Economic Development through Immigration (REDI)","date":"2025-12-10","invitations":29,"cutoffscore":45,"source":"https://www.ontario.ca/page/invitations-apply-oinp","reviewed":false},{"id":5,"program":"OINP","stream":"Foreign Worker Stream - Healthcare & Early Childhood Education","date":"2025-12-10","invitations":398,"cutoffscore":49,"source":"https://www.ontario.ca/page/invitations-apply-oinp","reviewed":false},{"id":6,"program":"Express Entry","stream":"French Language Proficiency","date":"2025-10-06","invitations":4500,"cutoffscore":432,"source":"https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds/invitations.html?q=371","reviewed":false},{"id":7,"program":"Express Entry","stream":"French Language Proficiency","date":"2025-03-21","invitations":7500,"cutoffscore":379,"source":"https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds/invitations.html?q=341","reviewed":false},{"id":8,"program":"Express Entry","stream":"Healthcare and Social Services Occupations","date":"2025-05-02","invitations":500,"cutoffscore":510,"source":"https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds/invitations.html?q=345","reviewed":false},{"id":9,"program":"RCIP","stream":"Sudbury - Intake 1","date":"2025-06-27","invitations":66,"cutoffscore":84,"source":"https://investsudbury.ca/why-sudbury/newcomers/rcip-and-fcip-candidates/","reviewed":false},{"id":10,"program":"RCIP","stream":"Sudbury - Intake 2","date":"2025-07-18","invitations":77,"cutoffscore":83,"source":"https://investsudbury.ca/why-sudbury/newcomers/rcip-and-fcip-candidates/","reviewed":false}]%         
+(base) rishabhbhutani@RISH
 ```
 
-- **What a parameterized query is, and what SQL injection would have done without it:** YOUR ANSWER HERE
-- **Why `RETURNING *`, why `result.rows[0]`, and why `ORDER BY id`:** YOUR ANSWER HERE
+- **What a parameterized query is, and what SQL injection would have done without it:** A parameterized query separates the SQL command from user-provided values using placeholders such as $1 and $2. Without proper parameterization, malicious input could change the SQL command and potentially damage the database.
+
+- **Why `RETURNING *`, why `result.rows[0]`, and why `ORDER BY id`:** 
+	- RETURNING * returns all columns of the newly inserted record.
+  	- result.rows[0] retrieves the first record from the returned array.
+  	- ORDER BY id ensures records are returned in a consistent order.
 
 ### 4.7 Persistence
 
-- **What I added, what I did to the server, and what the list showed afterwards. How is this different from 3.10:** YOUR ANSWER HERE
+- **What I added, what I did to the server, and what the list showed afterwards. How is this different from 3.10:** I added a selection update called "Persistence Test" using a POST request. The server returned 201 Created with ID 14. After restarting the server, the GET request still returned the newly added record. Unlike Part 3.10, the data is now stored permanently in PostgreSQL instead of a temporary JavaScript array.
 
 ### 4.8 Port and Pull Request
 

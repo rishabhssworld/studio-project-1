@@ -6,13 +6,17 @@
    ========================================================== */
 
 /* 1. IMPORTS */
+require("dotenv").config();
 const express = require("express");
+const { Pool, types } = require("pg");
 const validateItem = require("./validateItem");
 
 /* 2. APP */
 const app = express();
 
-/* 3. MIDDLEWARE (the order matters: top to bottom) */
+types.setTypeParser(1082, (value) => value);
+
+/* 3. MIDDLEWARE */
 app.use((req, res, next) => {
   console.log(req.method + " " + req.path);
   next();
@@ -21,67 +25,83 @@ app.use((req, res, next) => {
 app.use(express.static("public"));
 app.use(express.json());
 
-/* 4. DATA (Part 3 only: a temporary array. Part 4 replaces it) */
-let items = require("./public/data.json").map((item) => {
-  return {
-    id: item.id,
-    program: item.program,
-    stream: item.stream,
-    date: item.date,
-    invitations: item.invitations,
-    cutoffscore: item.cutoffScore,
-    source: item.source,
-    reviewed: item.reviewed,
-  };
+/* 4. DATABASE */
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: process.env.DATABASE_SSL === "true",
 });
-
-let nextId = Math.max(0, ...items.map((item) => item.id)) + 1;
 
 /* 5. ROUTES */
 
-app.get("/updates", (req, res) => {
-  res.json(items);
+// Retrieve all selection updates
+app.get("/updates", async (req, res) => {
+  try {
+    const result = await pool.query("SELECT * FROM updates ORDER BY id");
+
+    res.json(result.rows);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      error: "Server error. Please try again.",
+    });
+  }
 });
 
-app.post("/updates", (req, res) => {
+// Add a new selection update
+app.post("/updates", async (req, res) => {
   const problem = validateItem(req.body);
 
   if (problem !== "") {
     return res.status(400).json({ error: problem });
   }
 
-  const newItem = {
-    id: nextId,
-    program: req.body.program,
-    stream: req.body.stream.trim(),
-    date: req.body.date,
-    invitations: req.body.invitations,
-    cutoffscore: req.body.cutoffscore ?? null,
-    source: req.body.source?.trim() ?? "",
-    reviewed: false,
-  };
+  try {
+    const result = await pool.query(
+      "INSERT INTO updates (program, stream, date, invitations, cutoffscore, source) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *",
+      [
+        req.body.program,
+        req.body.stream.trim(),
+        req.body.date,
+        req.body.invitations,
+        req.body.cutoffscore ?? null,
+        req.body.source?.trim() ?? "",
+      ],
+    );
 
-  nextId++;
-  items.push(newItem);
-
-  res.status(201).json(newItem);
+    res.status(201).json(result.rows[0]);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      error: "Server error. Please try again.",
+    });
+  }
 });
 
-app.delete("/updates/:id", (req, res) => {
+// Remove a selection update
+app.delete("/updates/:id", async (req, res) => {
   const id = Number(req.params.id);
 
-  if (!Number.isInteger(id) || id <= 0) {
+  if (!Number.isInteger(id) || id <= 0 || id > 2147483647) {
     return res.status(400).json({
       error: "The id must be a positive whole number.",
     });
   }
 
-  items = items.filter((item) => item.id !== id);
+  try {
+    await pool.query("DELETE FROM updates WHERE id = $1", [id]);
 
-  res.status(204).send();
+    res.status(204).send();
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      error: "Server error. Please try again.",
+    });
+  }
 });
 
-/* 6. START (the port comes from the environment, with a fallback) */
-app.listen(3000, () => {
-  console.log("Server listening on port 3000");
+/* 6. START */
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+  console.log("Server listening on port " + PORT);
 });
