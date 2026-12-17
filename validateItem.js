@@ -8,15 +8,53 @@
    ========================================================== */
 
 function validateItem(body) {
-  // 1. If there is no body at all, stop with your first message.
-  //    (hint: body can be undefined)
+  if (!body || !["Express Entry", "OINP", "RCIP"].includes(body.program)) {
+    return "Please select a program.";
+  }
 
-  // 2. Rule for field 1 (text): is it a string? Is it empty after trim()?
+  if (typeof body.stream !== "string" || body.stream.trim() === "") {
+    return "Please enter a stream name.";
+  }
 
-  // 3. Rule for field 2 (a number): the browser sent a real number,
-  //    so use Number.isInteger() directly. Check the range.
+  if (
+    typeof body.date !== "string" ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(body.date) ||
+    Number.isNaN(Date.parse(body.date)) ||
+    new Date(body.date).toISOString().slice(0, 10) !== body.date ||
+    body.date.startsWith("0000-")
+  ) {
+    return "Please enter a valid selection date.";
+  }
 
-  // 4. Rule for field 3 (a choice): is it a string? Is it empty?
+  if (
+    !Number.isInteger(body.invitations) ||
+    body.invitations <= 0 ||
+    body.invitations > 2147483647
+  ) {
+    return "Please enter a valid number of invitations.";
+  }
+
+  if (
+    body.cutoffscore !== null &&
+    body.cutoffscore !== undefined &&
+    (!Number.isInteger(body.cutoffscore) ||
+      body.cutoffscore < 0 ||
+      body.cutoffscore > 2147483647)
+  ) {
+    return "Please enter a valid cutoff score.";
+  }
+
+  if (body.source !== "" && body.source !== undefined) {
+    try {
+      const url = new URL(body.source);
+
+      if (typeof body.source !== "string" || url.protocol !== "https:") {
+        return "Please enter a valid HTTPS URL.";
+      }
+    } catch {
+      return "Please enter a valid HTTPS URL.";
+    }
+  }
 
   return "";
 }
