@@ -53,7 +53,7 @@ function buildCard(item) {
   }
 
   const score = document.createElement("p");
-  score.textContent = "Cutoff score: " + (item.cutoffScore ?? "Not published");
+  score.textContent = "Cutoff score: " + (item.cutoffscore ?? "Not published");
 
   const source = document.createElement("p");
 
@@ -114,7 +114,7 @@ async function loadItems() {
   listStatus.textContent = "Loading selection updates...";
 
   try {
-    const response = await fetch("data.json");
+    const response = await fetch("/updates");
 
     if (!response.ok) {
       throw new Error("HTTP error: " + response.status);
