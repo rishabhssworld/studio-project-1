@@ -1271,7 +1271,7 @@ const removeButton = document.createElement("button");
 | A refused POST | 400 Bad Request | curl | The submitted data failed validation |
 | A good DELETE | 204 No Content | curl | The deletion request succeeded |
 | A wrong path | 404 Not Found | curl | The requested route does not exist |
-| A request while the database is unreachable | Pending test | curl | A server or database connection problem |
+| A request while the database is unreachable | 500 Internal Server Error | Browser DevTools | The server received the request, but failed to connect to PostgreSQL |
 
 ### 6.3 Break it on purpose
 
@@ -1279,27 +1279,36 @@ const removeButton = document.createElement("button");
 
 | Break | What I predicted | What the page showed | What the Network panel showed | What the terminal showed | Layer where the bug lives | Fix |
 |---|---|---|---|---|---|---|
-| (a) `fetch("/item")` (a missing letter) | | | | | | |
-| (b) `express.json()` moved below the routes | | | | | | |
-| (c) No `return` after the 400 | | | | | | |
-| (d) A wrong database address in `.env` | | | | | | |
+| (a) `fetch("/item")` (a missing letter) | Request will fail with 404 | Unable to load selection updates. Please try again later. | 404 Not Found | GET /update | Frontend | Correct the path to /updates |
+| (b) `express.json()` moved below the routes | Valid POST will be rejected | Please select a program. | 400 Bad Request | POST /updates | Server middleware | Move express.json() back above the routes |
+| (c) No `return` after the 400 | Server will continue executing and insert invalid data | Invalid record appeared in the database despite the error response | curl returned 400 Bad Request | POST /updates and ERR_HTTP_HEADERS_SENT | Server route | Restore return before res.status(400) |
+| (d) A wrong database address in `.env` | Database connection will fail | Unable to load selection updates. Please try again later. | 500 Internal Server Error | Check the database connection error in the terminal | Database connection | Restore the correct database URL and port |
 
-- **For break (c): what was in my database afterwards, and the SQL that found it:** YOUR ANSWER HERE
+- **For break (c): what was in my database afterwards, and the SQL that found it:** An invalid record with ID 18, an empty program and the stream "Break C temporary" was inserted. I found it using SELECT id, program, stream FROM updates WHERE stream = 'Break C temporary';
 
 ### 6.4 My debug card
 
 > Five steps, in order, that I follow when "something does not work". Write them in my own words, for MY project, naming the exact tools.
 
-1. YOUR ANSWER HERE
-2. YOUR ANSWER HERE
-3. YOUR ANSWER HERE
-4. YOUR ANSWER HERE
-5. YOUR ANSWER HERE
+1. Reproduce the problem in the browser and check the Console for JavaScript errors.
+2. Open the Network panel and inspect the request URL, method, status code and response.
+3. Send the same request using curl to check whether the problem exists without the frontend.
+4. Check the Express terminal logs, middleware order and request body.
+5. Use psql to verify the database connection and confirm whether the record exists.
 
-- **Which single check splits the problem in half, and why:** YOUR ANSWER HERE
+- **Which single check splits the problem in half, and why:** Testing the API directly with curl. If the API works, the problem is likely in the frontend. If it fails, I can investigate the server or database.
 
 ```text
 (the terminal line from console.log(req.body) in my POST route, before I removed it)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % PORT=3000 npm start
+
+> studio-project-1@1.0.0 start
+> node index.js
+
+◇ injected env (2) from .env
+Server listening on port 3000
+POST /updates
+{ program: '' }
 ```
 
 ### 6.5 Bug log
@@ -1308,7 +1317,7 @@ const removeButton = document.createElement("button");
 
 | # | What I saw | Layer | How I isolated it | Cause | Fix |
 |---|---|---|---|---|---|
-| 1 | | | | | |
+| 1 | The Add form incorrectly stated that new records were temporary | Frontend HTML | Inspected the page after confirming persistence | Description was left over from Milestone 2 | Updated the HTML text to reflect permanent PostgreSQL storage |
 
 ### 6.6 My Milestone 1 success criteria, re-checked
 
