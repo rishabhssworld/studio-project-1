@@ -1536,8 +1536,8 @@ alt-svc: h3=":443"; ma=86400
 **Merged Pull Request, Database:** https://github.com/rishabhssworld/studio-project-1/pull/19
 **Merged Pull Request, Connect:** https://github.com/rishabhssworld/studio-project-1/pull/20
 **Merged Pull Request, Deploy:** https://github.com/rishabhssworld/studio-project-1/pull/24
-**Merged Pull Request, Docs:** https://github.com/...
-**Release v1.0.0:** https://github.com/...
+**Merged Pull Request, Docs:** https://github.com/rishabhssworld/studio-project-1/pull/25
+**Release v1.0.0:** https://github.com/rishabhssworld/studio-project-1/releases/tag/v1.0.0
 
 ### 8.5 History and safety
 
@@ -1631,6 +1631,9 @@ nothing
 | * d38c5a4 Add request logging, static and JSON middleware
 ```
 
+```text
+The Git history evidence above was collected before the final notebook commit, documentation merge and v1.0.0 release.
+```
 ---
 
 ## Part 9: The Showcase (Outcome 12)
