@@ -87,11 +87,11 @@
             source links to verify the information.
           </p>
 
-          <p id="list-status"></p>
-          <p id="result-count"></p>
-          <p id="tally"></p>
+          <p id="list-status" aria-live="polite"></p>
+          <p id="result-count" aria-live="polite"></p>
+          <p id="tally" aria-live="polite"></p>
 
-          <p id="no-results" class="hidden">
+          <p id="no-results" class="hidden" aria-live="polite">
             No selection updates match your search.
           </p>
 
@@ -146,7 +146,7 @@
               <input type="url" id="add-source" name="source" />
             </div>
 
-            <p id="form-message" class="message"></p>
+            <p id="form-message" class="message" role="alert"></p>
 
             <button type="submit" class="btn">Add update</button>
           </fieldset>

@@ -1323,9 +1323,9 @@ POST /updates
 
 | Success criterion (copy from Milestone 1) | Met? | Evidence (a number, a time, a status code, a Console or SQL line) |
 |---|---|---|
-| 1. | | |
-| 2. | | |
-| 3. | | |
+| 1. At least four out of five test users can find a selected stream’s requirements and official-source link within one minute. | Partially verified | Stream searching and official-source links are available. Five-user timed testing was not repeated for the final submission. |
+| 2. At least four out of five test users can find the latest recorded selection update for a chosen stream within three clicks from the Home page. | Partially verified | Test S2 confirmed that the Home page displays the three latest updates. Tests F1–F5 confirmed that searching and filtering work. Five-user testing was not repeated. |
+| 3. For the first supported points calculator, all five prepared test cases produce the expected total and category breakdown calculated from the official scoring criteria. | Not verified | The final submission focused on full-stack integration, database persistence and deployment. The five calculator test cases were not rerun. |
 
 ### 6.7 Quality re-check
 
@@ -1338,18 +1338,40 @@ POST /updates
 
 ```text
 (the browser code scan from step 6.7: every command should print nothing)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % grep -n "innerHTML" public/*.js
+grep -nE '[^=!]==[^=]' public/*.js
+grep -n "var " public/*.js
+grep -n "alert(" public/*.js
+grep -n "onclick" public/*.html
+grep -nE 'localStorage|sessionStorage|document.cookie' public/*.js
+grep -nE 'localhost|data.json' public/*.js public/*.html
+grep -nE 'important|style=' public/*.css public/*.html
+grep -n "console.log" public/*.js
 ```
 ```text
 (the server code scan from step 6.7: every command should print nothing)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % grep -nE 'aria-live|role="alert"|noscript' public/*.html
+public/index.html:22:      <noscript>
+public/index.html:27:      </noscript>
+public/index.html:82:        <p id="latest-status" aria-live="polite"></p>
+public/updates.html:22:      <noscript>
+public/updates.html:27:      </noscript>
+public/updates.html:90:          <p id="list-status" aria-live="polite"></p>
+public/updates.html:91:          <p id="result-count" aria-live="polite"></p>
+public/updates.html:92:          <p id="tally" aria-live="polite"></p>
+public/updates.html:94:          <p id="no-results" class="hidden" aria-live="polite">
+public/updates.html:149:            <p id="form-message" class="message" role="alert"></p>
 ```
 
-- **375px:** YOUR ANSWER HERE
-- **800px:** YOUR ANSWER HERE
-- **1280px:** YOUR ANSWER HERE
+- **375px:** Both pages display correctly on mobile without horizontal scrolling. Buttons remain usable.
+- **800px:** The layout adjusts correctly to tablet width without clipping.
+- **1280px:** Both pages display correctly at desktop width with no horizontal overflow.
 
 > Embed your screenshots: `screenshots/final/home-validation.png`, `screenshots/final/core-validation.png`.
 
-YOUR ANSWER HERE
+![Home page HTML validation](screenshots/final/home-validation.png)
+
+![Browse Updates HTML validation](screenshots/final/core-validation.png)
 
 ---
 
