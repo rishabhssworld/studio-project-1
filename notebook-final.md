@@ -1223,6 +1223,8 @@ const removeButton = document.createElement("button");
 
 ```text
 (git log v0.2.0..HEAD --oneline | wc -l   after the merge of feature/connect-client: expect about 26)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % git log v0.2.0..HEAD --oneline | wc -l
+      25
 ```
 
 ---
@@ -1235,40 +1237,41 @@ const removeButton = document.createElement("button");
 
 | ID | Pass or fail | If fail: what was wrong, and the commit that fixed it |
 |---|---|---|
-| G1 | | |
-| G2 | | |
-| P1 | | |
-| P2 | | |
-| P3 | | |
-| P4 | | |
-| P5 | | |
-| P6 | | |
-| D1 | | |
-| D2 | | |
-| D3 | | |
-| X1 | | |
-| R1 | | |
-| R2 | | |
-| L1 | | |
-| RM1 | | |
-| RM2 | | |
+| G1 | Pass | HTTP 200, all records returned |
+| G2 | Pass | Empty test database returned an empty list |
+| P1 | Pass | HTTP 201, new record created |
+| P2 | Pass | HTTP 400, missing program rejected |
+| P3 | Pass | HTTP 400, empty stream rejected |
+| P4 | Pass | HTTP 400, invalid date rejected |
+| P5 | Pass | HTTP 400, invalid invitations rejected |
+| P6 | Pass | HTTP 400, invalid cutoff score rejected |
+| P7 | Pass | HTTP 400, invalid HTTPS URL rejected |
+| D1 | Pass | HTTP 204, record removed |
+| D2 | Pass | HTTP 204, nonexistent ID handled |
+| D3 | Pass | HTTP 400, invalid ID rejected |
+| X1 | Pass | HTTP 404, unknown endpoint |
+| R1 | Pass | Record survived server restart (Part 4.7) |
+| R2 | Pass | Record remained after refreshing the page |
+| L1 | Pass | Live GET 200, POST 201 and DELETE 204 |
+| RM1 | Pass | Card removed and count updated |
+| RM2 | Pass | Card removed while search remained active |
 
 | Milestone 2 tests | Pass or fail | Notes |
 |---|---|---|
-| S1 to S5 (Show) | | |
-| F1 to F5 (Find) | | |
-| A1 to A5 (Add) | | |
+| S1 to S5 (Show) | Pass | Records, latest updates, loading message, error message and empty-list message worked correctly. |
+| F1 to F5 (Find) | Pass | Search, case-insensitive search, program filters and no-match message worked correctly. |
+| A1 to A5 (Add) | Pass | Invalid submissions were rejected and valid submissions were successfully stored. |
 
 ### 6.2 Status codes
 
 | Request | Status I saw | Where I read it (curl, Network panel or terminal) | What it tells me about where to look |
 |---|---|---|---|
-| A good GET | | | |
-| A good POST | | | |
-| A refused POST | | | |
-| A good DELETE | | | |
-| A wrong path | | | |
-| A request while the database is unreachable | | | |
+| A good GET | 200 OK | curl | The request and database retrieval succeeded |
+| A good POST | 201 Created | curl | A new record was successfully created |
+| A refused POST | 400 Bad Request | curl | The submitted data failed validation |
+| A good DELETE | 204 No Content | curl | The deletion request succeeded |
+| A wrong path | 404 Not Found | curl | The requested route does not exist |
+| A request while the database is unreachable | Pending test | curl | A server or database connection problem |
 
 ### 6.3 Break it on purpose
 
@@ -1379,9 +1382,38 @@ YOUR ANSWER HERE
 
 ```text
 (curl -i of the live GET: status and the first line of the body)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % curl -s -o /dev/null -w 'HTTP %{http_code}\n' https://pr-pathway-hub.onrender.com/updates
+HTTP 200
 ```
 ```text
 (curl -i of a live POST, then a live DELETE of that same item)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % curl -i -X POST https://pr-pathway-hub.onrender.com/updates \
+-H "Content-Type: application/json" \
+-d '{"program":"RCIP","stream":"Temporary Live API Test","date":"2025-09-15","invitations":50,"cutoffscore":80}'
+HTTP/2 201 
+date: Fri, 18 Dec 2026 00:59:51 GMT
+content-type: application/json; charset=utf-8
+cf-cache-status: DYNAMIC
+etag: W/"90-DQqN45lxAXxzuS8d2OapP6Py1X4"
+rndr-id: c18ce4d8-c562-4e34
+server: cloudflare
+vary: Accept-Encoding
+x-powered-by: Express
+x-render-origin-server: Render
+cf-ray: a6ba3a307c3dab5d-YYZ
+alt-svc: h3=":443"; ma=86400
+
+{"id":11,"program":"RCIP","stream":"Temporary Live API Test","date":"2025-09-15","invitations":50,"cutoffscore":80,"source":"","reviewed":false}%                                                                                 
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % curl -i -X DELETE https://pr-pathway-hub.onrender.com/updates/11
+HTTP/2 204 
+date: Fri, 18 Dec 2026 01:00:32 GMT
+rndr-id: d174e0b6-7849-45a4
+server: cloudflare
+x-powered-by: Express
+x-render-origin-server: Render
+cf-cache-status: DYNAMIC
+cf-ray: a6ba3b306a14ac75-YYZ
+alt-svc: h3=":443"; ma=86400
 ```
 
 - **What I did in the browser on the live site (load, search, add, remove, reload), and what I saw:** YOUR ANSWER HERE
@@ -1444,7 +1476,7 @@ YOUR ANSWER HERE
 **Issue Docs (closed):** https://github.com/...
 **Merged Pull Request, Server:** https://github.com/rishabhssworld/studio-project-1/pull/18
 **Merged Pull Request, Database:** https://github.com/...
-**Merged Pull Request, Connect:** https://github.com/...
+**Merged Pull Request, Connect:** https://github.com/rishabhssworld/studio-project-1/pull/20
 **Merged Pull Request, Deploy:** https://github.com/...
 **Merged Pull Request, Docs:** https://github.com/...
 **Release v1.0.0:** https://github.com/...
@@ -1530,7 +1562,7 @@ YOUR ANSWER HERE
 | 7 | |
 | 8 | I built an Express server with GET, POST and DELETE routes, middleware and HTTP status codes, and tested it using curl. |
 | 9 | I used PostgreSQL to store selection updates permanently and parameterized SQL queries to retrieve, insert and delete records. |
-| 10 | |
+| 10 | I connected the frontend to the Express API using fetch, handled server errors and verified database persistence through the website. |
 | 11 | |
 | 12 | |
 
