@@ -5,7 +5,7 @@
 **Student name:** Rishabh Bhutani
 **GitHub username:** rishabhssworld
 **Project name:** PR Pathway hub
-**Live site:** https://...
+**Live site:** https://pr-pathway-hub.onrender.com
 **Repository:** https://github.com/...
 
 > This notebook is my own individual work. I wrote my own plan, code, tests and reflections. I can explain every line of my code.
@@ -931,29 +931,58 @@ Keep-Alive: timeout=5
 
 ```text
 (PORT=4000 npm start   or the Windows form: the line that proves the port comes from the environment)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % PORT=4000 npm start
+
+> studio-project-1@1.0.0 start
+> node index.js
+
+◇ injected env (2) from .env
+Server listening on port 4000
 ```
 
-- **The Pull Request link, and the line in it that closes the Database issue:** YOUR ANSWER HERE
+- **The Pull Request link, and the line in it that closes the Database issue:** https://github.com/rishabhssworld/studio-project-1/pull/19 — Closes #13
 
 ```text
 (git log v0.2.0..HEAD --oneline | wc -l   after the merge of feature/database: expect about 20)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % git log v0.2.0..HEAD --oneline | wc -l
+      19
 ```
 
 ### 4.9 My first deploy
 
-- **Where my production database lives (Render PostgreSQL), its region, the date I created it, and the date it expires (30 days later):** YOUR ANSWER HERE
-- **Which address the web service uses, and which one I used from my computer to run my SQL files (internal or external), and why:** YOUR ANSWER HERE
-- **The names of the settings in the Render dashboard (names only, no values), and whether I needed DATABASE_SSL:** YOUR ANSWER HERE
+- **Where my production database lives (Render PostgreSQL), its region, the date I created it, and the date it expires (30 days later):** Render PostgreSQL, Virginia (US East). Created on December 17, 2026, and expires on January 16, 2027.
+- **Which address the web service uses, and which one I used from my computer to run my SQL files (internal or external), and why:** The Render web service uses the Internal Database URL to connect through Render's private network. I used the External Database URL from my Mac to execute schema.sql and seed.sql.
+- **The names of the settings in the Render dashboard (names only, no values), and whether I needed DATABASE_SSL:** DATABASE_URL and DATABASE_SSL. DATABASE_SSL was set to false for the internal connection.
 
 ```text
-(how I ran schema.sql and seed.sql against the production database, and the output of SELECT count(*))
+$ read -r -s RENDER_DATABASE_URL
+(External Database URL entered privately)
+
+$ PGSSLMODE=require "$(brew --prefix postgresql@17)/bin/psql" "$RENDER_DATABASE_URL" -v ON_ERROR_STOP=1 -1 -f schema.sql -f seed.sql
+
+CREATE TABLE
+INSERT 0 10
+
+$ PGSSLMODE=require "$(brew --prefix postgresql@17)/bin/psql" "$RENDER_DATABASE_URL" -c "SELECT count(*) FROM updates;"
+
+ count
+-------
+    10
+(1 row)
+
+$ unset RENDER_DATABASE_URL
 ```
 
 ```text
-(curl -i https://MY-LIVE-ADDRESS/items   the status line and the first line of the answer)
+$ curl -i https://pr-pathway-hub.onrender.com/updates
+
+HTTP/2 200
+content-type: application/json; charset=utf-8
+
+[{"id":1,"program":"OINP","stream":"Foreign Worker Stream - Eastern Ontario","date":"2025-12-11","invitations":89,"cutoffscore":54,"source":"https://www.ontario.ca/page/invitations-apply-oinp","reviewed":false}, ...]
 ```
 
-- **Anything that went wrong on the first deploy, how I found out, and the fix (or "nothing"):** YOUR ANSWER HERE
+- **Anything that went wrong on the first deploy, how I found out, and the fix (or "nothing"):** Nothing. The initial Render deployment was successful. I verified it by sending a GET request using curl, which returned HTTP status 200 and all 10 selection updates from the production database.
 
 ---
 
@@ -962,39 +991,211 @@ Keep-Alive: timeout=5
 ### 5.1 Load from the server
 
 ```js
-YOUR ANSWER HERE
+async function loadItems() {
+  listStatus.textContent = "Loading selection updates...";
+
+  try {
+    const response = await fetch("/updates");
+
+    if (!response.ok) {
+      throw new Error("HTTP error: " + response.status);
+    }
+
+    items = await response.json();
+
+    items.sort((a, b) => b.date.localeCompare(a.date));
+
+    populateStreams();
+    filterItems();
+
+    const params = new URLSearchParams(window.location.search); //URLSearchParams() allows JavaScript to read the parameters
+    //window.location.search to get the query string from the current URL and URLSearchParams to read its parameters
+    const program = params.get("program"); // get() method returns the first value associated with the given search parameter.
+
+    if (["Express Entry", "OINP", "RCIP"].includes(program)) {
+      programSelect.value = program;
+    }
+
+    if (items.length === 0) {
+      listStatus.textContent = "No selection updates available.";
+    } else {
+      listStatus.textContent = "";
+    }
+  } catch (error) {
+    console.error(error);
+    listStatus.textContent =
+      "Unable to load selection updates. Please try again later.";
+  }
+}
 ```
 
-- **The request the Network panel now shows (method, path, status, type):** YOUR ANSWER HERE
-- **Why the path is `/items`-style and not a full address with localhost:** YOUR ANSWER HERE
+- **The request the Network panel now shows (method, path, status, type):** GET /updates, 200 OK, application/json (fetch).
+
+- **Why the path is `/items`-style and not a full address with localhost:** A relative URL works on both the local development server and the deployed Render website without changing the code
 - **Proof that no script still asks for the old data file:**
 
 ```text
 (grep -n "data.json" public/*.js   should print nothing)
+it didn't print anything
 ```
 
 ### 5.2 Add through the server
 
 ```js
-YOUR ANSWER HERE
+addForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  formMessage.textContent = "";
+
+  const program = addProgram.value;
+  const stream = addStream.value.trim();
+  const date = addDate.value;
+  const invitationsText = addInvitations.value.trim();
+  const invitations = Number(invitationsText);
+  const scoreText = addScore.value.trim();
+  const cutoffScore = scoreText === "" ? null : Number(scoreText);
+  const source = addSource.value.trim();
+
+  if (program === "") {
+    showError(addProgram, "Please select a program.");
+    return;
+  }
+
+  if (stream === "") {
+    showError(addStream, "Please enter a stream name.");
+    return;
+  }
+
+  if (date === "" || !addDate.validity.valid) {
+    showError(addDate, "Please enter a valid selection date.");
+    return;
+  }
+
+  if (
+    invitationsText === "" ||
+    !Number.isInteger(invitations) ||
+    invitations <= 0
+  ) {
+    showError(addInvitations, "Please enter a valid number of invitations.");
+    return;
+  }
+
+  if (
+    addScore.validity.badInput ||
+    (cutoffScore !== null &&
+      (!Number.isInteger(cutoffScore) || cutoffScore < 0))
+  ) {
+    showError(addScore, "Please enter a valid cutoff score.");
+    return;
+  }
+
+  if (source !== "") {
+    try {
+      const url = new URL(source);
+
+      if (url.protocol !== "https:") {
+        throw new Error("Invalid protocol");
+      }
+    } catch {
+      showError(addSource, "Please enter a valid HTTPS URL.");
+      return;
+    }
+  }
+
+  const newItem = {
+    program: program,
+    stream: stream,
+    date: date,
+    invitations: invitations,
+    cutoffscore: cutoffScore,
+    source: source,
+  };
+
+  try {
+    const response = await fetch("/updates", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(newItem),
+    });
+
+    const data = await response.json();
+
+    if (response.status !== 201) {
+      formMessage.textContent = data.error;
+      return;
+    }
+
+    items.push(data);
+    items.sort((a, b) => b.date.localeCompare(a.date));
+
+    const previousStream = streamSelect.value;
+
+    populateStreams();
+    streamSelect.value = previousStream;
+    filterItems();
+
+    addForm.reset();
+    formMessage.textContent = "";
+    addProgram.focus();
+  } catch (error) {
+    console.error(error);
+    formMessage.textContent =
+      "Unable to add selection update. Please try again later.";
+  }
+});
 ```
 
-- **Why the page checks the form AND the server checks it again:** YOUR ANSWER HERE
-- **Where the new item's id comes from now:** YOUR ANSWER HERE
-- **What the form shows when the server refuses (I tested it with the browser checks off, or with curl):** YOUR ANSWER HERE
+- **Why the page checks the form AND the server checks it again:** Browser validation provides immediate feedback to the user. Server-side validation prevents invalid data from entering the database even if someone bypasses the browser checks.
+- **Where the new item's id comes from now:** PostgreSQL automatically generates the ID using the SERIAL primary key. The server returns the newly created record to the browser.
+- **What the form shows when the server refuses (I tested it with the browser checks off, or with curl):** I entered 2147483648 as the number of invitations. The server rejected the value with a 400 Bad Request response, and the form displayed "Please enter a valid number of invitations." No invalid record was added to the database.
 
 ### 5.3 Remove
 
 ```js
-YOUR ANSWER HERE
+const removeButton = document.createElement("button");
+  removeButton.type = "button";
+  removeButton.classList.add("btn");
+  removeButton.textContent = "Remove";
+
+  removeButton.addEventListener("click", async () => {
+    try {
+      const response = await fetch("/updates/" + item.id, {
+        method: "DELETE",
+      });
+
+      if (response.status !== 204) {
+        throw new Error("Remove failed");
+      }
+
+      items = items.filter((current) => current.id !== item.id);
+
+      const previousStream = streamSelect.value;
+
+      populateStreams();
+      streamSelect.value = previousStream;
+      filterItems();
+    } catch (error) {
+      console.error(error);
+      listStatus.textContent =
+        "Unable to remove selection update. Please try again later.";
+    }
+  });
+
+  card.appendChild(removeButton);
+
+  li.appendChild(card);
+  return li;
+}
 ```
 
-- **Why the page checks the status code 204, and what it does if it is something else:** YOUR ANSWER HERE
+- **Why the page checks the status code 204, and what it does if it is something else:** Status 204 confirms that the server successfully handled the DELETE request. The page then removes the record from the local array and updates the displayed cards. If the status is different, the page displays an error message and keeps the record.
 
 ### 5.4 Mark (still only in the browser)
 
-- **What happens to a mark after I reload, and why:** YOUR ANSWER HERE
-- **Where this limitation appears in my README, and what the fix would be:** YOUR ANSWER HERE
+- **What happens to a mark after I reload, and why:** The review status returns to "Not reviewed" after refreshing because it is changed only in the browser's JavaScript array and is not updated in PostgreSQL.
+- **Where this limitation appears in my README, and what the fix would be:** I will document this under Known Limitations in the README. A future improvement would be to implement a PATCH API route that updates the reviewed column in the database.
 
 ### 5.5 Trace one click through every layer
 
@@ -1002,17 +1203,17 @@ YOUR ANSWER HERE
 
 | Step | What happens | Built in | Where in my project |
 |---|---|---|---|
-| 1 | The submit event fires and `preventDefault()` stops the reload | 5.3 | |
-| 2 | The values are read and checked in the browser | 5.1, 5.2 | |
-| 3 | `fetch` sends a POST request | 6.2, 10.1 | |
-| 4 | The request travels the network (method, path, headers, body) | 1.1 | |
-| 5 | Middleware runs in order: log, then `express.json()` | 8.2 | |
-| 6 | The route handler runs and the server checks the data | 8.1, 7.3 | |
-| 7 | `pool.query` runs an INSERT against PostgreSQL | 9.2 | |
-| 8 | The database makes the id and returns the row | 9.1 | |
-| 9 | Express answers 201 with the new row as JSON | 8.4 | |
-| 10 | The `fetch` Promise resolves and the body is parsed | 6.2, 6.3 | |
-| 11 | The card is built and appears, with no reload | 5.2 | |
+| 1 | The submit event fires and preventDefault() stops the reload | 5.3 | public/app.js, lines 269–270 |
+| 2 | The values are read and checked in the browser | 5.1, 5.2 | public/app.js, lines 274–338 |
+| 3 | fetch sends a POST request | 6.2, 10.1 | public/app.js, line 339 |
+| 4 | The request travels the network (method, path, headers, body) | 1.1 | public/app.js, lines 339–345; browser Network panel |
+| 5 | Middleware runs in order: log, then express.json() | 8.2 | index.js, lines 21 and 26 |
+| 6 | The route handler runs and the server checks the data | 8.1, 7.3 | index.js, lines 51–52; validateItem.js |
+| 7 | pool.query runs an INSERT against PostgreSQL | 9.2 | index.js, lines 59–60 |
+| 8 | The database makes the id and returns the row | 9.1 | schema.sql (SERIAL PRIMARY KEY); index.js, line 60 (RETURNING *) |
+| 9 | Express answers 201 with the new row as JSON | 8.4 | index.js, line 71 |
+| 10 | The fetch Promise resolves and the body is parsed | 6.2, 6.3 | public/app.js, lines 339 and 347 |
+| 11 | The card is built and appears, with no reload | 5.2 | public/app.js, lines 354 and 361; buildCard() at line 31 and renderItems() at line 138 |
 
 ```text
 (the terminal lines from the server for one add, in order)
@@ -1328,7 +1529,7 @@ YOUR ANSWER HERE
 | 6 | |
 | 7 | |
 | 8 | I built an Express server with GET, POST and DELETE routes, middleware and HTTP status codes, and tested it using curl. |
-| 9 | |
+| 9 | I used PostgreSQL to store selection updates permanently and parameterized SQL queries to retrieve, insert and delete records. |
 | 10 | |
 | 11 | |
 | 12 | |

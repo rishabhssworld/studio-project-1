@@ -1,6 +1,6 @@
 /* ==========================================================
-   Home page script (Studio Project 1, Milestone 2)
-   Shows the first three items from data.json.
+   Home page script (Studio Project 1, Final Submission)
+   Shows the three latest selection updates from the server.
    Copying buildCard from app.js is fine for now.
    ========================================================== */
 
@@ -33,7 +33,7 @@ function buildCard(item) {
     invitations.textContent = "Invitations issued: " + item.invitations;
   }
   const score = document.createElement("p");
-  score.textContent = "Cutoff score: " + (item.cutoffScore ?? "Not published");
+  score.textContent = "Cutoff score: " + (item.cutoffscore ?? "Not published");
 
   const source = document.createElement("a");
   source.href = item.source;
@@ -56,7 +56,7 @@ async function loadLatestItems() {
   latestStatus.textContent = "Loading selection updates...";
 
   try {
-    const response = await fetch("data.json");
+    const response = await fetch("/updates");
 
     if (!response.ok) {
       throw new Error("HTTP error: " + response.status);

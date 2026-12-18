@@ -53,7 +53,7 @@ function buildCard(item) {
   }
 
   const score = document.createElement("p");
-  score.textContent = "Cutoff score: " + (item.cutoffScore ?? "Not published");
+  score.textContent = "Cutoff score: " + (item.cutoffscore ?? "Not published");
 
   const source = document.createElement("p");
 
@@ -95,8 +95,38 @@ function buildCard(item) {
   card.appendChild(reviewStatus);
   card.appendChild(reviewButton);
 
-  li.appendChild(card);
+  const removeButton = document.createElement("button");
+  removeButton.type = "button";
+  removeButton.classList.add("btn");
+  removeButton.textContent = "Remove";
 
+  removeButton.addEventListener("click", async () => {
+    try {
+      const response = await fetch("/updates/" + item.id, {
+        method: "DELETE",
+      });
+
+      if (response.status !== 204) {
+        throw new Error("Remove failed");
+      }
+
+      items = items.filter((current) => current.id !== item.id);
+
+      const previousStream = streamSelect.value;
+
+      populateStreams();
+      streamSelect.value = previousStream;
+      filterItems();
+    } catch (error) {
+      console.error(error);
+      listStatus.textContent =
+        "Unable to remove selection update. Please try again later.";
+    }
+  });
+
+  card.appendChild(removeButton);
+
+  li.appendChild(card);
   return li;
 }
 
@@ -114,7 +144,7 @@ async function loadItems() {
   listStatus.textContent = "Loading selection updates...";
 
   try {
-    const response = await fetch("data.json");
+    const response = await fetch("/updates");
 
     if (!response.ok) {
       throw new Error("HTTP error: " + response.status);
@@ -236,7 +266,7 @@ function showError(field, message) {
   field.focus(); //focus() method sets focus on the specified element, if it can be focused.
 }
 
-addForm.addEventListener("submit", (event) => {
+addForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   formMessage.textContent = "";
@@ -297,28 +327,47 @@ addForm.addEventListener("submit", (event) => {
   }
 
   const newItem = {
-    id: Math.max(0, ...items.map((item) => item.id)) + 1,
     program: program,
     stream: stream,
     date: date,
     invitations: invitations,
-    cutoffScore: cutoffScore,
+    cutoffscore: cutoffScore,
     source: source,
-    reviewed: false,
   };
 
-  items.push(newItem);
-  items.sort((a, b) => b.date.localeCompare(a.date));
+  try {
+    const response = await fetch("/updates", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(newItem),
+    });
 
-  const previousStream = streamSelect.value;
+    const data = await response.json();
 
-  populateStreams();
-  streamSelect.value = previousStream;
-  filterItems();
+    if (response.status !== 201) {
+      formMessage.textContent = data.error;
+      return;
+    }
 
-  addForm.reset();
-  formMessage.textContent = "";
-  addProgram.focus();
+    items.push(data);
+    items.sort((a, b) => b.date.localeCompare(a.date));
+
+    const previousStream = streamSelect.value;
+
+    populateStreams();
+    streamSelect.value = previousStream;
+    filterItems();
+
+    addForm.reset();
+    formMessage.textContent = "";
+    addProgram.focus();
+  } catch (error) {
+    console.error(error);
+    formMessage.textContent =
+      "Unable to add selection update. Please try again later.";
+  }
 });
 
 /* 8. MARK AND TALLY (toggle the true/false field, rewrite the tally line) */
