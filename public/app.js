@@ -95,8 +95,38 @@ function buildCard(item) {
   card.appendChild(reviewStatus);
   card.appendChild(reviewButton);
 
-  li.appendChild(card);
+  const removeButton = document.createElement("button");
+  removeButton.type = "button";
+  removeButton.classList.add("btn");
+  removeButton.textContent = "Remove";
 
+  removeButton.addEventListener("click", async () => {
+    try {
+      const response = await fetch("/updates/" + item.id, {
+        method: "DELETE",
+      });
+
+      if (response.status !== 204) {
+        throw new Error("Remove failed");
+      }
+
+      items = items.filter((current) => current.id !== item.id);
+
+      const previousStream = streamSelect.value;
+
+      populateStreams();
+      streamSelect.value = previousStream;
+      filterItems();
+    } catch (error) {
+      console.error(error);
+      listStatus.textContent =
+        "Unable to remove selection update. Please try again later.";
+    }
+  });
+
+  card.appendChild(removeButton);
+
+  li.appendChild(card);
   return li;
 }
 

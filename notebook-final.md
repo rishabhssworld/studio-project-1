@@ -1154,10 +1154,43 @@ addForm.addEventListener("submit", async (event) => {
 ### 5.3 Remove
 
 ```js
-YOUR ANSWER HERE
+const removeButton = document.createElement("button");
+  removeButton.type = "button";
+  removeButton.classList.add("btn");
+  removeButton.textContent = "Remove";
+
+  removeButton.addEventListener("click", async () => {
+    try {
+      const response = await fetch("/updates/" + item.id, {
+        method: "DELETE",
+      });
+
+      if (response.status !== 204) {
+        throw new Error("Remove failed");
+      }
+
+      items = items.filter((current) => current.id !== item.id);
+
+      const previousStream = streamSelect.value;
+
+      populateStreams();
+      streamSelect.value = previousStream;
+      filterItems();
+    } catch (error) {
+      console.error(error);
+      listStatus.textContent =
+        "Unable to remove selection update. Please try again later.";
+    }
+  });
+
+  card.appendChild(removeButton);
+
+  li.appendChild(card);
+  return li;
+}
 ```
 
-- **Why the page checks the status code 204, and what it does if it is something else:** YOUR ANSWER HERE
+- **Why the page checks the status code 204, and what it does if it is something else:** Status 204 confirms that the server successfully handled the DELETE request. The page then removes the record from the local array and updates the displayed cards. If the status is different, the page displays an error message and keeps the record.
 
 ### 5.4 Mark (still only in the browser)
 
