@@ -1,12 +1,12 @@
 # Studio Project 1, Final Submission and Showcase: Project Notebook
 
-> **How to use this notebook.** Replace every line that says `YOUR ANSWER HERE` (and delete the grey instruction lines that start with `>`) with your own work. Keep the headings. Commit after each part. Do not leave any instruction text in your final version. Save this file in the root of your repository as `notebook-final.md`.
+
 
 **Student name:** Rishabh Bhutani
 **GitHub username:** rishabhssworld
 **Project name:** PR Pathway hub
 **Live site:** https://pr-pathway-hub.onrender.com
-**Repository:** https://github.com/...
+**Repository:** https://github.com/rishabhssworld/studio-project-1
 
 > This notebook is my own individual work. I wrote my own plan, code, tests and reflections. I can explain every line of my code.
 
@@ -117,7 +117,7 @@ curl 8.7.1 (x86_64-apple-darwin26.0) libcurl/8.7.1 (SecureTransport) LibreSSL/3.
 
 > Step 1: entities. Step 2: attributes, which become columns. Step 3: relationships, which become foreign keys. Use lower-case column names with no spaces, the same as your Milestone 2 field names. If a field name had capital letters (for example `ownerName`), rename it everywhere first.
 
-**Entity I need to remember (one table):** YOUR ANSWER HERE
+**Entity I need to remember (one table):** Selection update (`updates`)
 
 | JSON field (Milestone 2) | Column name | SQL type | Constraint or default | Why |
 |---|---|---|---|---|
@@ -1517,25 +1517,25 @@ alt-svc: h3=":443"; ma=86400
 
 > Saved in `screenshots/final/` and embedded in my README. Tick each one. No secret may be visible in any of them.
 
-- [ ] `live-home-1280.png`
-- [ ] `live-core-1280.png`
-- [ ] `live-core-375.png`
-- [ ] `network-post-201.png` (the request, its payload and the 201 answer)
-- [ ] `render-log.png`
-- [ ] `db-select.png` (a SELECT of my table)
-- [ ] `home-validation.png` and `core-validation.png`
+- [x] `live-home-1280.png`
+- [x] `live-core-1280.png`
+- [x] `live-core-375.png`
+- [x] `network-post-201.png` (the request, its payload and the 201 answer)
+- [x] `render-log.png`
+- [x] `db-select.png` (a SELECT of my table)
+- [x] `home-validation.png` and `core-validation.png`
 
 ### 8.4 Pull Requests, issues and release
 
-**Issue Server (closed):** https://github.com/...
-**Issue Database (closed):** https://github.com/...
-**Issue Connect (closed):** https://github.com/...
-**Issue Deploy (closed, live URL in the comment):** https://github.com/...
-**Issue Docs (closed):** https://github.com/...
+**Issue Server (closed):** https://github.com/rishabhssworld/studio-project-1/issues/12
+**Issue Database (closed):** https://github.com/rishabhssworld/studio-project-1/issues/13
+**Issue Connect (closed):** https://github.com/rishabhssworld/studio-project-1/issues/14
+**Issue Deploy (closed, live URL in the comment):** https://github.com/rishabhssworld/studio-project-1/issues/15
+**Issue Docs (closed):** https://github.com/rishabhssworld/studio-project-1/issues/16
 **Merged Pull Request, Server:** https://github.com/rishabhssworld/studio-project-1/pull/18
-**Merged Pull Request, Database:** https://github.com/...
+**Merged Pull Request, Database:** https://github.com/rishabhssworld/studio-project-1/pull/19
 **Merged Pull Request, Connect:** https://github.com/rishabhssworld/studio-project-1/pull/20
-**Merged Pull Request, Deploy:** https://github.com/...
+**Merged Pull Request, Deploy:** https://github.com/rishabhssworld/studio-project-1/pull/24
 **Merged Pull Request, Docs:** https://github.com/...
 **Release v1.0.0:** https://github.com/...
 
@@ -1543,24 +1543,92 @@ alt-svc: h3=":443"; ma=86400
 
 ```text
 (git log v0.2.0..HEAD --oneline | wc -l)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % git log v0.2.0..HEAD --oneline | wc -l
+      31
 ```
 ```text
 (git log v0.2.0..HEAD --format='%ad' --date=short | sort -u | wc -l)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % git log v0.2.0..HEAD --format='%ad' --date=short | sort -u | wc -l
+       3
 ```
 ```text
 (git tag)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % git tag
+v0.1.0
+v0.2.0
 ```
 ```text
 (git branch -a)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % git branch -a
+  feature/add-items
+  feature/deploy
+* feature/documentation
+  feature/find-items
+  feature/html-pages
+  feature/polish
+  feature/responsive-css
+  feature/show-items
+  main
+  remotes/origin/HEAD -> origin/main
+  remotes/origin/feature/add-items
+  remotes/origin/feature/connect-client
+  remotes/origin/feature/database
+  remotes/origin/feature/deploy
+  remotes/origin/feature/find-items
+  remotes/origin/feature/html-pages
+  remotes/origin/feature/polish
+  remotes/origin/feature/responsive-css
+  remotes/origin/feature/server-api
+  remotes/origin/feature/show-items
+  remotes/origin/main
 ```
 ```text
 (git ls-files | grep -E "^\.env$|node_modules"   must print nothing)
+nothing
 ```
 ```text
 (git log --all -p | grep -nE "postgres(ql)?://"   every line must be a fake example such as USER:PASSWORD)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % git log --all -p | grep -nE "postgres(ql)?://"
+260:+DATABASE_URL=postgres://USER:PASSWORD@localhost:5432/pr_pathway_hub
+523:@@ -7,3 +7,5 @@ DATABASE_URL=postgres://USER:PASSWORD@HOST:5432/DATABASE_NAME
+2063:-- **Connection string, with the password and host hidden (keep the shape):** `postgres://USER:***@HOST:PORT/NAME`
+2064:+- **Connection string, with the password and host hidden (keep the shape):** `postgres://USER@HOST:5432/pr_pathway_hub` (local development connection without a password)
+4754:+DATABASE_URL=postgres://USER:PASSWORD@HOST:5432/DATABASE_NAME
+5174:+- **Connection string, with the password and host hidden (keep the shape):** `postgres://USER:***@HOST:PORT/NAME`
 ```
 ```text
 (git log --oneline --graph --all | head -30)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % git log --oneline --graph --all | head -30
+* 6ce3938 Complete final README and add testing screenshots
+*   565758d Merge pull request #24 from rishabhssworld/feature/deploy
+|\  
+| * d913364 Document Render deployment and verify live application
+|/  
+* 41c53fa Complete quality checks and restore accessibility features
+* 45e5880 Fix outdated persistence description and document debugging tests
+* 7605585 Document API and frontend regression tests
+*   808b011 Merge pull request #20 from rishabhssworld/feature/connect-client
+|\  
+| * a6ad845 Document full-stack integration and request flow
+| * 5874307 Connect Remove button to DELETE API
+| * c25f141 Connect add form to POST API with server error handling
+| * d29be5f Load selection updates from the server API
+| * 0044feb Document first successful Render deployment
+|/  
+*   d278394 Merge pull request #19 from rishabhssworld/feature/database
+|\  
+| * aa7e671 Verify database persistence and configurable port
+| * 705a7b8 Connect Express API to PostgreSQL using parameterized queries
+| * b4e87a7 Add seed.sql with the starting rows
+| * 64f2948 Create PostgreSQL schema for selection updates
+|/  
+* 7b2a67c Document server pull request and merge evidence
+*   da5015e Merge pull request #18 from rishabhssworld/feature/server-api
+|\  
+| * 7e2b57c Record server proof in the notebook
+| * 9ea4b58 Serve the site from the public folder with express.static
+| * 44a8631 Build and test GET POST and DELETE routes
+| * d38c5a4 Add request logging, static and JSON middleware
 ```
 
 ---
@@ -1569,8 +1637,15 @@ alt-svc: h3=":443"; ma=86400
 
 ### 9.1 My showcase time
 
-- **When I present in class (date and time):** YOUR ANSWER HERE
-- **What I will bring and set up before my turn:** YOUR ANSWER HERE
+- **When I present in class (date and time):** Friday, December 18, 2026, in the afternoon.
+- **What I will bring and set up before my turn:** 
+  - VS Code with the project repository open.
+  - Local PostgreSQL and Express server running.
+  - The live Render website open in Chrome.
+  - Chrome DevTools ready for API demonstrations.
+  - Two terminal windows for server logs, curl requests and SQL queries.
+  - GitHub repository, pull requests and final release.
+  - Completed README, project notebook and testing screenshots.
 
 ### 9.2 My script
 
@@ -1578,32 +1653,40 @@ alt-svc: h3=":443"; ma=86400
 
 | Section | Minutes | What I will say and show |
 |---|---|---|
-| 1. Opening | 1 | |
-| 2. Live demo | 5 | |
-| 3. One action through every layer | 4 | |
-| 4. Code review | 7 | |
-| 5. A bug found out loud | 2 | |
-| 6. Deployment | 2 | |
-| 7. Future Work and limits | 2 | |
-| 8. Questions | 3 to 5 | |
+| 1. Opening | 1 | Introduce PR Pathway Hub, its intended users and the problem it addresses. |
+| 2. Live demo | 5 | Open the Home page, show the latest updates, browse records, search OINP, filter by program and stream, add a temporary record, refresh, mark it as reviewed and remove it. |
+| 3. One action through every layer | 4 | Submit a selection update. Show the POST request, JSON payload and 201 response in DevTools. Trace the request through Express, validation and the PostgreSQL INSERT query. Show the new record using SELECT. |
+| 4. Code review | 7 | Explain index.js, validateItem.js, schema.sql, public/app.js and public/home.js. Discuss middleware, routes, parameterized queries, async/await, fetch and DOM updates. |
+| 5. A bug found out loud | 2 | Temporarily change the local frontend fetch URL from /updates to /update. Observe the 404 response in DevTools and the server request log. Identify the incorrect endpoint, restore it and verify that the updates load. |
+| 6. Deployment | 2 | Show the Render web service, hosted PostgreSQL database, deployment logs, environment variable names and live URL. Explain the cold-start delay. |
+| 7. Future Work and limits | 2 | Explain browser-only review status, historical data, missing authentication and unfinished points calculators. Show future-work issues #21, #22 and #23 and explain plans for Web Development II. |
+| 8. Questions | 3 to 5 | Answer questions about the frontend, server, database, validation, HTTP status codes and deployment. |
 
-- **My one-sentence problem statement:** YOUR ANSWER HERE
-- **The files I will open in the code review, in order, and the one point I will make about each:** YOUR ANSWER HERE
-- **The bug I will find out loud, and how I will isolate it:** YOUR ANSWER HERE
+- **My one-sentence problem statement:** People exploring Canadian permanent residence pathways often need to search multiple websites to find relevant immigration selection updates, so PR Pathway Hub provides a central place to browse and search recorded updates.
+- **The files I will open in the code review, in order, and the one point I will make about each:** 
+  1. index.js - How Express receives HTTP requests, communicates with PostgreSQL and sends responses.
+  2. validateItem.js - How server-side validation rejects invalid selection updates before they reach the database.
+  3. schema.sql - How the database table, primary key, column types and constraints are defined.
+  4. seed.sql - How the 10 initial selection updates are inserted into the database.
+  5. public/app.js - How fetch, event listeners and DOM manipulation connect the frontend to the API.
+  6. public/home.js - How the frontend retrieves, sorts and displays the three latest updates.
+  7. .env.example - How environment variables allow database and port configuration without exposing real credentials.
+
+- **The bug I will find out loud, and how I will isolate it:** I will temporarily change fetch("/updates") to fetch("/update") in public/app.js while running the application locally. The browser will display an error message, the Network panel will show HTTP 404, and the server terminal will show GET /update. I will compare the frontend URL with the Express GET route, restore the correct endpoint and refresh the page to confirm the fix.
 
 ### 9.3 Ready checks
 
-- [ ] The live site is awake (I opened it 5 minutes before)
-- [ ] My tabs are ready: live page, Network panel, VS Code files, Render dashboard, SQL tool
-- [ ] No secret value will appear on screen (I checked my `.env`, the Render environment panel and my terminal history)
-- [ ] My database holds clean demo data
-- [ ] I have a plan if the live site is down (run it locally and say so calmly)
-- [ ] I have my laptop, my charger and a way to connect to the classroom screen
+- [x] The live site is awake (I opened it 5 minutes before)
+- [x] My tabs are ready: live page, Network panel, VS Code files, Render dashboard, SQL tool
+- [x] No secret value will appear on screen (I checked my `.env`, the Render environment panel and my terminal history)
+- [x] My database holds clean demo data
+- [x] I have a plan if the live site is down (run it locally and say so calmly)
+- [x] I have my laptop, my charger and a way to connect to the classroom screen
 
 ### 9.4 Rehearsal
 
-- **Total time of my full run-through:** YOUR ANSWER HERE
-- **What I cut or changed after the rehearsal:** YOUR ANSWER HERE
+- **Total time of my full run-through:** Planned duration is 26–28 minutes
+- **What I cut or changed after the rehearsal:** To be completed after my timed rehearsal
 
 ### 9.5 Where the Outcomes show
 
@@ -1611,18 +1694,18 @@ alt-svc: h3=":443"; ma=86400
 
 | Outcome | One line I will say about where it shows in my project |
 |---|---|
-| 1 | |
-| 2 | |
-| 3 | |
-| 4 | |
-| 5 | |
-| 6 | |
-| 7 | |
+| 1 | I used Git and GitHub for version control, curl for HTTP requests and Chrome DevTools to inspect browser requests and responses. |
+| 2 | I planned the project using MoSCoW priorities, success criteria, wireframes and a storyboard. |
+| 3 | I created semantic HTML pages with accessible forms, labels, navigation and status messages. |
+| 4 | I used CSS, Flexbox, Grid and responsive layouts to support desktop and mobile devices. |
+| 5 | I used JavaScript, DOM manipulation and event listeners to create cards, search records and filter selection updates. |
+| 6 | I used async/await, fetch, JSON and try/catch to retrieve data and handle errors. |
+| 7 | I used Node.js, npm, modules and environment variables to build and configure the backend application. |
 | 8 | I built an Express server with GET, POST and DELETE routes, middleware and HTTP status codes, and tested it using curl. |
 | 9 | I used PostgreSQL to store selection updates permanently and parameterized SQL queries to retrieve, insert and delete records. |
 | 10 | I connected the frontend to the Express API using fetch, handled server errors and verified database persistence through the website. |
-| 11 | |
-| 12 | |
+| 11 | I deployed the Express application and PostgreSQL database on Render and verified live API responses, deployment logs and cold-start response time. |
+| 12 | I documented the project using a README, project notebook, GitHub issues, pull requests, screenshots and a final showcase plan. |
 
 ---
 
@@ -1630,29 +1713,29 @@ alt-svc: h3=":443"; ma=86400
 
 > Two to four sentences each, about your own project.
 
-1. **Runtime:** YOUR ANSWER HERE
-2. **Server and browser:** YOUR ANSWER HERE
-3. **Database:** YOUR ANSWER HERE
-4. **Integration:** YOUR ANSWER HERE
-5. **Deployment:** YOUR ANSWER HERE
-6. **Plan against result:** YOUR ANSWER HERE
-7. **What next:** YOUR ANSWER HERE
-8. **Tools (including any AI tool, and what I did myself):** YOUR ANSWER HERE
+1. **Runtime:** Before this project, I mainly used JavaScript in the browser. I learned that Node.js allows JavaScript to run outside the browser and provides access to modules, files, environment variables and databases. I also learned that browser objects such as document and window are not available in Node.js.
+2. **Server and browser:** I learned that the browser handles user interaction, while the Express server processes HTTP requests and communicates with the database. I implemented GET, POST and DELETE routes and used appropriate HTTP status codes. I also learned why validation is necessary on the server even when the browser already validates the form.
+3. **Database:** Initially, my server stored selection updates in an array, which lost its changes after restarting. I replaced the array with PostgreSQL so that records could persist. I also learned how primary keys, database constraints and parameterized queries work.
+4. **Integration:** I connected my existing Milestone 2 frontend to the Express API using fetch and async/await. I learned how data moves between the browser, server and database. Using Chrome DevTools, curl and server logs helped me identify the layer responsible for an error.
+5. **Deployment:** I deployed my Express application and PostgreSQL database on Render. I learned how environment variables allow the same application to work locally and in production. I also observed the difference between a warm request and a cold-start request on the free hosting plan.
+6. **Plan against result:** My original plan included selection updates, detailed stream requirements and points calculators. I successfully implemented the selection updates feature as a full-stack application with persistent storage, but the detailed requirements and calculators were not completed. I decided to continue developing those features in Web Development II instead of rushing their implementation.
+7. **What next:** I plan to continue PR Pathway Hub next semester during Web Development II. I want to implement points calculators, detailed stream requirements, administrator authentication, date filtering and favourite streams. My existing frontend, REST API and PostgreSQL database provide a foundation for these improvements.
+8. **Tools (including any AI tool, and what I did myself):** I used VS Code, Git, GitHub, Chrome DevTools, curl, PostgreSQL, npm and Render throughout this project. I used ChatGPT for code examples, debugging, explanations and documentation drafts. I personally worked in my local repository, configured the databases and deployment, executed commands, tested the application, captured evidence, managed GitHub issues and pull requests, and reviewed the implementation to prepare for my showcase.
 
 ### Self-assessment
 
 | Area | Points | My score | One line of justification |
 |---|---|---|---|
-| Plan, API spec and data model | 8 | | |
-| Node project and Express server | 15 | | |
-| Database and persistence | 12 | | |
-| Connecting the front end | 10 | | |
-| Testing and debugging | 10 | | |
-| Deployment | 10 | | |
-| Git, GitHub and README | 10 | | |
-| Reflection and completeness | 5 | | |
-| Showcase | 20 | | |
+| Plan, API spec and data model | 8 | 7 | Completed the API specification and data model, although some original project features remain incomplete. |
+| Node project and Express server | 15 | 14 | Implemented middleware, validation, REST API routes and HTTP responses. |
+| Database and persistence | 12 | 12 | Integrated PostgreSQL and verified persistence, database constraints and parameterized queries. |
+| Connecting the front end | 10 | 10 | Connected the frontend to the GET, POST and DELETE endpoints successfully. |
+| Testing and debugging | 10 | 9 | Completed API and frontend tests and documented debugging experiments. |
+| Deployment | 10 | 10 | Successfully deployed the application and database and verified live functionality. |
+| Git, GitHub and README | 10 | 9 | Maintained feature branches, commits, issues, pull requests, documentation and screenshots. |
+| Reflection and completeness | 5 | 4 | Completed the reflection and documented the project's limitations and future work. |
+| Showcase | 20 | Pending | To be assessed after the presentation. |
 
 ## Bonus (optional)
 
-- **Level up (+3 for the first, +2 for a second):** which one, the code, and a proof: YOUR ANSWER HERE
+- **Level up (+3 for the first, +2 for a second):** which one, the code, and a proof: Not attempted
