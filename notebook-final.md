@@ -1194,8 +1194,8 @@ const removeButton = document.createElement("button");
 
 ### 5.4 Mark (still only in the browser)
 
-- **What happens to a mark after I reload, and why:** YOUR ANSWER HERE
-- **Where this limitation appears in my README, and what the fix would be:** YOUR ANSWER HERE
+- **What happens to a mark after I reload, and why:** The review status returns to "Not reviewed" after refreshing because it is changed only in the browser's JavaScript array and is not updated in PostgreSQL.
+- **Where this limitation appears in my README, and what the fix would be:** I will document this under Known Limitations in the README. A future improvement would be to implement a PATCH API route that updates the reviewed column in the database.
 
 ### 5.5 Trace one click through every layer
 
@@ -1203,17 +1203,17 @@ const removeButton = document.createElement("button");
 
 | Step | What happens | Built in | Where in my project |
 |---|---|---|---|
-| 1 | The submit event fires and `preventDefault()` stops the reload | 5.3 | |
-| 2 | The values are read and checked in the browser | 5.1, 5.2 | |
-| 3 | `fetch` sends a POST request | 6.2, 10.1 | |
-| 4 | The request travels the network (method, path, headers, body) | 1.1 | |
-| 5 | Middleware runs in order: log, then `express.json()` | 8.2 | |
-| 6 | The route handler runs and the server checks the data | 8.1, 7.3 | |
-| 7 | `pool.query` runs an INSERT against PostgreSQL | 9.2 | |
-| 8 | The database makes the id and returns the row | 9.1 | |
-| 9 | Express answers 201 with the new row as JSON | 8.4 | |
-| 10 | The `fetch` Promise resolves and the body is parsed | 6.2, 6.3 | |
-| 11 | The card is built and appears, with no reload | 5.2 | |
+| 1 | The submit event fires and preventDefault() stops the reload | 5.3 | public/app.js, lines 269–270 |
+| 2 | The values are read and checked in the browser | 5.1, 5.2 | public/app.js, lines 274–338 |
+| 3 | fetch sends a POST request | 6.2, 10.1 | public/app.js, line 339 |
+| 4 | The request travels the network (method, path, headers, body) | 1.1 | public/app.js, lines 339–345; browser Network panel |
+| 5 | Middleware runs in order: log, then express.json() | 8.2 | index.js, lines 21 and 26 |
+| 6 | The route handler runs and the server checks the data | 8.1, 7.3 | index.js, lines 51–52; validateItem.js |
+| 7 | pool.query runs an INSERT against PostgreSQL | 9.2 | index.js, lines 59–60 |
+| 8 | The database makes the id and returns the row | 9.1 | schema.sql (SERIAL PRIMARY KEY); index.js, line 60 (RETURNING *) |
+| 9 | Express answers 201 with the new row as JSON | 8.4 | index.js, line 71 |
+| 10 | The fetch Promise resolves and the body is parsed | 6.2, 6.3 | public/app.js, lines 339 and 347 |
+| 11 | The card is built and appears, with no reload | 5.2 | public/app.js, lines 354 and 361; buildCard() at line 31 and renderItems() at line 138 |
 
 ```text
 (the terminal lines from the server for one add, in order)
