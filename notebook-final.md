@@ -1381,40 +1381,67 @@ public/updates.html:149:            <p id="form-message" class="message" role="a
 
 ```text
 (PORT=4000 npm start   or the Windows form: the line that proves the server still listens on the port from the environment)
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % PORT=4000 npm start
+
+> studio-project-1@1.0.0 start
+> node index.js
+
+◇ injected env (2) from .env
+Server listening on port 4000
 ```
 ```text
-(npm ls --depth=0)
+$ npm ls --depth=0
+
+├── dotenv@18.0.10
+├── express@5.3.0
+├── nodemon@3.1.11
+└── pg@8.23.1
 ```
 
 | Check | Done? | Evidence |
 |---|---|---|
-| The port comes from `process.env.PORT`, with a fallback | | |
-| Every secret has a name in `.env.example`, and no value in Git | | |
-| `package.json` lists every package, and `npm start` works | | |
-| No `localhost` address in any file the browser loads | | |
+| The port comes from process.env.PORT, with a fallback | Yes | index.js uses process.env.PORT with 3000 as the fallback |
+| Every secret has a name in .env.example, and no value in Git | Yes | DATABASE_URL and DATABASE_SSL are documented; .env is ignored by Git |
+| package.json lists every package, and npm start works | Yes | npm ls --depth=0 lists Express, pg, dotenv and Nodemon |
+| No localhost address in any file the browser loads | Yes | The browser code scan in Part 6.7 returned no matches |
 
 ### 7.2 Production database is up to date
 
-- **Did schema.sql change after 4.9? What did I run, and what does SELECT count(*) show now:** YOUR ANSWER HERE
+- **Did schema.sql change after 4.9? What did I run, and what does SELECT count(*) show now:** No, the database schema has not changed since the initial deployment. I connected using the External Database URL and executed SELECT count(*) FROM updates; The result was 10 records, confirming that all original records are present and the temporary test records have been removed.
 
 ### 7.3 The web service shows the finished project
 
 | Setting | My value |
 |---|---|
-| Repository and branch | |
-| Build command | |
-| Start command | |
-| Environment variable names (never the values) | |
+| Repository and branch | rishabhssworld/studio-project-1, main |
+| Build command | npm ci |
+| Start command | npm start |
+| Environment variable names (never the values) | DATABASE_URL, DATABASE_SSL |
 
-- **Live address:** https://...
-- **The deploy that started when I merged the Connect Pull Request: did it finish without errors:** YOUR ANSWER HERE
+- **Live address:** https://pr-pathway-hub.onrender.com
+
+- **The deploy that started when I merged the Connect Pull Request: did it finish without errors:** Yes. The Render Deploys page shows that the updated application was successfully deployed. The live API returned HTTP 200, confirming that the deployed server is working.
 
 ### 7.4 Verified live
 
 ```text
 (curl -i of the live GET: status and the first line of the body)
-(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % curl -s -o /dev/null -w 'HTTP %{http_code}\n' https://pr-pathway-hub.onrender.com/updates
-HTTP 200
+(base) rishabhbhutani@RISHABHs-MacBook-Pro studio-project-1 % curl -i https://pr-pathway-hub.onrender.com/updates
+HTTP/2 200 
+date: Fri, 18 Dec 2026 03:06:16 GMT
+content-type: application/json; charset=utf-8
+etag: W/"a30-BhszU4Dl4jB5WRQ0N1yL8Kcalds"
+rndr-id: 1c6933ec-7b10-4ce8
+server: cloudflare
+vary: Accept-Encoding
+x-powered-by: Express
+x-render-origin-server: Render
+cf-cache-status: DYNAMIC
+cf-ray: a6baf3127dd037d0-YYZ
+alt-svc: h3=":443"; ma=86400
+
+[{"id":1,"program":"OINP","stream":"Foreign Worker Stream - Eastern Ontario","date":"2025-12-11","invitations":89,"cutoffscore":54,"source":"https://www.ontario.ca/page/invitations-apply-oinp","reviewed":false},{"id":2,"program":"OINP","stream":"Foreign Worker Stream - Northern Ontario","date":"2025-12-11","invitations":29,"cutoffscore":51,"source":"https://www.ontario.ca/page/invitations-apply-oinp","reviewed":false},{"id":3,"program":"OINP","stream":"International Student Stream - Eastern Ontario","date":"2025-12-11","invitations":93,"cutoffscore":77,"source":"https://www.ontario.ca/page/invitations-apply-oinp","reviewed":false},{"id":4,"program":"OINP","stream":"Foreign Worker Stream - Regional Economic Development through Immigration (REDI)","date":"2025-12-10","invitations":29,"cutoffscore":45,"source":"https://www.ontario.ca/page/invitations-apply-oinp","reviewed":false},{"id":5,"program":"OINP","stream":"Foreign Worker Stream - Healthcare & Early Childhood Education","date":"2025-12-10","invitations":398,"cutoffscore":49,"source":"https://www.ontario.ca/page/invitations-apply-oinp","reviewed":false},{"id":6,"program":"Express Entry","stream":"French Language Proficiency","date":"2025-10-06","invitations":4500,"cutoffscore":432,"source":"https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds/invitations.html?q=371","reviewed":false},{"id":7,"program":"Express Entry","stream":"French Language Proficiency","date":"2025-03-21","invitations":7500,"cutoffscore":379,"source":"https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds/invitations.html?q=341","reviewed":false},{"id":8,"program":"Express Entry","stream":"Healthcare and Social Services Occupations","date":"2025-05-02","invitations":500,"cutoffscore":510,"source":"https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds/invitations.html?q=345","reviewed":false},{"id":9,"program":"RCIP","stream":"Sudbury - Intake 1","date":"2025-06-27","invitations":66,"cutoffscore":84,"source":"https://investsudbury.ca/why-sudbury/newcomers/rcip-and-fcip-candidates/","reviewed":false},{"id":10,"program":"RCIP","stream":"Sudbury - Intake 2","date":"2025-07-18","invitations":77,"cutoffscore":83,"source":"https://investsudbury.ca/why-sudbury/newcomers/rcip-and-fcip-candidates/","reviewed":false}]%         
+(base) rishabh
 ```
 ```text
 (curl -i of a live POST, then a live DELETE of that same item)
@@ -1447,25 +1474,25 @@ cf-ray: a6ba3b306a14ac75-YYZ
 alt-svc: h3=":443"; ma=86400
 ```
 
-- **What I did in the browser on the live site (load, search, add, remove, reload), and what I saw:** YOUR ANSWER HERE
-- **The log line on the Render dashboard for my own request (copy the line):** YOUR ANSWER HERE
+- **What I did in the browser on the live site (load, search, add, remove, reload), and what I saw:** I opened the live website and verified that the selection updates loaded successfully. I searched for OINP and confirmed that only matching records appeared. I added a temporary RCIP selection update and refreshed the page. The record remained available, confirming database persistence. I then removed the record and refreshed the page again. The deleted record did not reappear.
+- **The log line on the Render dashboard for my own request (copy the line):** 10:06:16 PM [d8gwz] GET /updates
 
 > Screenshots: `screenshots/final/live-home-1280.png`, `screenshots/final/live-core-375.png`, `screenshots/final/live-core-1280.png`, `screenshots/final/render-log.png`.
 
 ### 7.5 Cold start and failures
 
-- **How many seconds the first request took after the service had been idle:** YOUR ANSWER HERE
-- **Any deployment failure I met (build failure, crash on start, 502 or 503), what the log said, and how I fixed it. Write "none" and say how you checked if you had none:** YOUR ANSWER HERE
+- **How many seconds the first request took after the service had been idle:** The first request after inactivity took 22.450113 seconds and returned HTTP 200. In comparison, a warm request took 0.180173 seconds. The longer response time is consistent with Render restarting the free web service after inactivity.
+- **Any deployment failure I met (build failure, crash on start, 502 or 503), what the log said, and how I fixed it. Write "none" and say how you checked if you had none:** None. I checked the Render deployment logs and confirmed that the Express server started successfully on port 10000. I also tested the live GET, POST and DELETE endpoints using curl and received HTTP 200, 201 and 204 respectively.
 
 ### 7.6 Plan B (only if something did not work)
 
 > Fill this in only after one honest, documented attempt. Do not leave it to the last hour.
 
-- **Which Plan B I used (B-1 another hosted PostgreSQL, B-2 no database, B-3 live site not working), or "none":** YOUR ANSWER HERE
+- **Which Plan B I used (B-1 another hosted PostgreSQL, B-2 no database, B-3 live site not working), or "none":** None. Both the web service and PostgreSQL database were successfully deployed on Render.
 
-- **What I tried, in order:** YOUR ANSWER HERE
-- **The exact error from the deploy log:** YOUR ANSWER HERE
-- **What I will show instead in the showcase:** YOUR ANSWER HERE
+- **What I tried, in order:** Not applicable. The original deployment plan worked successfully.
+- **The exact error from the deploy log:** None. The deployment logs confirmed that the server started successfully on port 10000.
+- **What I will show instead in the showcase:** Not applicable. I will demonstrate the live Render website, including searching, adding and removing selection updates, and database persistence after refreshing the page.
 
 ---
 
@@ -1473,8 +1500,8 @@ alt-svc: h3=":443"; ma=86400
 
 ### 8.1 README
 
-- **README link:** https://github.com/...
-- **Proof that the "Running Locally" steps work from a clean clone (what I ran and what I saw):** YOUR ANSWER HERE
+- **README link:**  https://github.com/rishabhssworld/studio-project-1/blob/main/README.md
+- **Proof that the "Running Locally" steps work from a clean clone (what I ran and what I saw):** I cloned the GitHub repository into a temporary directory and ran npm ci, which installed 108 packages with zero vulnerabilities. I created a separate PostgreSQL database named pr_pathway_hub_clean and executed schema.sql and seed.sql. The database contained 10 starting records. I created a .env file with the local database connection and started the server using npm start on port 4002 to avoid conflicts with my existing server. Both the Home and Browse Updates pages loaded successfully, and GET /updates returned HTTP 200. This confirmed that the application can run from a clean clone without relying on my original project files or database.
 
 ### 8.2 Future Work as issues
 
@@ -1482,9 +1509,9 @@ alt-svc: h3=":443"; ma=86400
 
 | Issue | Title | Which bucket from Milestone 1 (Should, Could or Won't) | What already exists to build on |
 |---|---|---|---|
-| | | | |
-| | | | |
-| | | | |
+| [#21](https://github.com/rishabhssworld/studio-project-1/issues/21) | Display when pathway information was last checked | Should | PostgreSQL updates table, official-source links and dynamic selection update cards. |
+| [#22](https://github.com/rishabhssworld/studio-project-1/issues/22) | Add date range filtering for selection updates | Should | Existing selection dates, program and stream filters, and the filterItems() function. |
+| [#23](https://github.com/rishabhssworld/studio-project-1/issues/23) | Allow users to save favourite streams on their device | Could | Existing program and stream selection, dynamic cards and JavaScript event handling. |
 
 ### 8.3 Screenshots
 
